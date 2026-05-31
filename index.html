@@ -1,0 +1,3504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RU$ Billionaire - Virtual Investment Simulator</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --panel: #ffffff;
+      --panel-2: #f9fafb;
+      --text: #18212f;
+      --muted: #667085;
+      --line: #dce1e7;
+      --green: #168a4a;
+      --green-bg: #eaf7ef;
+      --red: #cf2338;
+      --red-bg: #fff0f2;
+      --yellow: #b7791f;
+      --yellow-bg: #fff8e1;
+      --blue: #2463eb;
+      --blue-bg: #eef4ff;
+      --shadow: 0 10px 28px rgba(24, 33, 47, 0.08);
+      --radius: 8px;
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      letter-spacing: 0;
+    }
+
+    button, input, select {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 14px;
+      background: var(--blue);
+      color: white;
+      cursor: pointer;
+      font-weight: 700;
+      min-height: 40px;
+    }
+
+    button:hover { filter: brightness(0.96); }
+    button.secondary { background: #e8edf3; color: var(--text); }
+    button.danger { background: var(--red); color: white; }
+    button.green { background: var(--green); color: white; }
+    button.ghost { background: transparent; color: var(--blue); border: 1px solid var(--line); }
+    button.active { background: var(--text); color: white; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    input, select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: white;
+      color: var(--text);
+      min-height: 40px;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+    }
+
+    .sidebar {
+      background: #111827;
+      color: #f8fafc;
+      padding: 20px 16px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #28a745, #2463eb);
+      display: grid;
+      place-items: center;
+      color: white;
+      font-family: var(--mono);
+      font-size: 14px;
+    }
+
+    .nav {
+      display: grid;
+      gap: 8px;
+      margin: 14px 0 20px;
+    }
+
+    .nav button {
+      width: 100%;
+      background: transparent;
+      color: #cbd5e1;
+      text-align: left;
+      border: 1px solid transparent;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .nav button:hover,
+    .nav button.active {
+      background: #1f2937;
+      color: white;
+      border-color: #374151;
+    }
+
+    .mini-panel {
+      background: #1f2937;
+      border: 1px solid #374151;
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-top: 12px;
+    }
+
+    .mini-panel h4 {
+      margin: 0 0 8px;
+      font-size: 12px;
+      color: #94a3b8;
+      text-transform: uppercase;
+    }
+
+    .speed-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .speed-grid button {
+      padding: 7px 6px;
+      min-height: 34px;
+      font-size: 12px;
+      background: #374151;
+    }
+
+    .speed-grid button.active {
+      background: #22c55e;
+      color: #06120b;
+    }
+
+    .main {
+      padding: 22px;
+      min-width: 0;
+    }
+
+    .topbar {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px;
+      display: grid;
+      grid-template-columns: repeat(6, minmax(120px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .stat {
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px;
+      min-width: 0;
+    }
+
+    .stat label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 5px;
+      white-space: nowrap;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 18px;
+      overflow-wrap: anywhere;
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .page-header h1 {
+      margin: 0 0 4px;
+      font-size: 28px;
+    }
+
+    .page-header p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      min-width: 0;
+    }
+
+    .card h2, .card h3 {
+      margin: 0 0 12px;
+    }
+
+    .span-3 { grid-column: span 3; }
+    .span-4 { grid-column: span 4; }
+    .span-5 { grid-column: span 5; }
+    .span-6 { grid-column: span 6; }
+    .span-7 { grid-column: span 7; }
+    .span-8 { grid-column: span 8; }
+    .span-9 { grid-column: span 9; }
+    .span-12 { grid-column: span 12; }
+
+    .metric {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .metric:last-child { border-bottom: 0; }
+    .metric span:first-child { color: var(--muted); }
+    .metric strong { text-align: right; }
+
+    .positive { color: var(--green); }
+    .negative { color: var(--red); }
+    .muted { color: var(--muted); }
+    .warning { color: var(--yellow); }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 800;
+      background: var(--blue-bg);
+      color: #1948a3;
+      white-space: nowrap;
+    }
+
+    .pill.green { background: var(--green-bg); color: var(--green); }
+    .pill.red { background: var(--red-bg); color: var(--red); }
+    .pill.yellow { background: var(--yellow-bg); color: var(--yellow); }
+    .pill.gray { background: #edf0f3; color: #475467; }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: white;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      min-width: 860px;
+    }
+
+    th, td {
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: middle;
+      font-size: 14px;
+    }
+
+    th {
+      background: #f7f9fb;
+      color: #475467;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+
+    tr:hover td { background: #fbfcfe; }
+    tr:last-child td { border-bottom: 0; }
+    td.actions { white-space: nowrap; }
+    td.actions button { min-height: 32px; padding: 7px 10px; font-size: 12px; }
+
+    .split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .trade-box {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 8px;
+      align-items: end;
+      margin-top: 12px;
+    }
+
+    canvas {
+      width: 100%;
+      max-width: 100%;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      display: block;
+    }
+
+    .events-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .event-card {
+      border: 1px solid var(--line);
+      border-left: 5px solid var(--blue);
+      border-radius: var(--radius);
+      background: #fbfcfe;
+      padding: 12px;
+    }
+
+    .event-card.negative-event { border-left-color: var(--red); }
+    .event-card.positive-event { border-left-color: var(--green); }
+    .event-card.neutral-event { border-left-color: var(--yellow); }
+
+    .event-card h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+    }
+
+    .event-card p { margin: 4px 0; color: var(--muted); }
+
+    .progress {
+      height: 16px;
+      border-radius: 999px;
+      background: #e8edf3;
+      overflow: hidden;
+      border: 1px solid var(--line);
+    }
+
+    .progress > div {
+      height: 100%;
+      background: linear-gradient(90deg, #22c55e, #2463eb);
+      width: 0%;
+    }
+
+    .warning-box {
+      background: var(--yellow-bg);
+      border: 1px solid #f1d18a;
+      border-radius: var(--radius);
+      padding: 12px;
+      color: #805315;
+      margin: 10px 0;
+    }
+
+    .danger-box {
+      background: var(--red-bg);
+      border: 1px solid #ffc5cc;
+      border-radius: var(--radius);
+      padding: 12px;
+      color: #9b1528;
+      margin: 10px 0;
+    }
+
+    .success-box {
+      background: var(--green-bg);
+      border: 1px solid #bde7ca;
+      border-radius: var(--radius);
+      padding: 12px;
+      color: #0f6d38;
+      margin: 10px 0;
+    }
+
+    .news-feed {
+      display: grid;
+      gap: 10px;
+      max-height: 650px;
+      overflow-y: auto;
+    }
+
+    .news-item {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px;
+      background: white;
+    }
+
+    .news-item h3 {
+      font-size: 15px;
+      margin: 0 0 5px;
+    }
+
+    .news-item p { margin: 0; color: var(--muted); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.74);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.show { display: flex; }
+
+    .modal {
+      width: min(780px, 100%);
+      max-height: 88vh;
+      overflow: auto;
+      background: white;
+      color: var(--text);
+      border-radius: 10px;
+      box-shadow: 0 24px 90px rgba(0,0,0,0.35);
+      padding: 22px;
+    }
+
+    .modal h1 {
+      margin: 0 0 10px;
+      font-size: 30px;
+    }
+
+    .tutorial-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    .tutorial-list div {
+      border: 1px solid var(--line);
+      background: #f8fafc;
+      border-radius: var(--radius);
+      padding: 12px;
+    }
+
+    .screen {
+      position: fixed;
+      inset: 0;
+      background: #0f172a;
+      color: white;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 22px;
+      z-index: 80;
+    }
+
+    .screen.show { display: flex; }
+
+    .screen-box {
+      max-width: 660px;
+      background: #111827;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 28px;
+      box-shadow: 0 24px 90px rgba(0,0,0,0.35);
+    }
+
+    .screen h1 {
+      margin: 0 0 10px;
+      font-size: 42px;
+    }
+
+    .screen p {
+      color: #cbd5e1;
+      font-size: 18px;
+    }
+
+    .small {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .allocation-bar {
+      display: flex;
+      height: 18px;
+      overflow: hidden;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #edf0f3;
+    }
+
+    .allocation-bar div { height: 100%; }
+
+    .rank-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 1080px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar {
+        position: static;
+        height: auto;
+      }
+      .nav { grid-template-columns: repeat(4, 1fr); }
+      .nav button { text-align: center; justify-content: center; }
+      .topbar { grid-template-columns: repeat(3, 1fr); }
+      .span-3, .span-4, .span-5, .span-6, .span-7, .span-8, .span-9 { grid-column: span 12; }
+      .toolbar { grid-template-columns: 1fr 1fr; }
+      .rank-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 680px) {
+      .main { padding: 12px; }
+      .topbar { grid-template-columns: 1fr 1fr; padding: 10px; }
+      .stat strong { font-size: 15px; }
+      .page-header { display: block; }
+      .nav { grid-template-columns: repeat(2, 1fr); }
+      .toolbar { grid-template-columns: 1fr; }
+      .split { grid-template-columns: 1fr; }
+      .trade-box { grid-template-columns: 1fr; }
+      .tutorial-list { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">RU$</div>
+        <div>
+          <div>RU$ Billionaire</div>
+          <div class="small">Virtual investment simulator</div>
+        </div>
+      </div>
+
+      <div class="nav" id="nav"></div>
+
+      <div class="mini-panel">
+        <h4>Speed</h4>
+        <div class="speed-grid" id="speedControls"></div>
+      </div>
+
+      <div class="mini-panel">
+        <h4>Save System</h4>
+        <div class="split">
+          <button class="secondary" onclick="saveGame(true)">Save</button>
+          <button class="secondary" onclick="loadGame(true)">Load</button>
+        </div>
+        <button class="danger" style="width:100%;margin-top:8px" onclick="resetGame()">Reset</button>
+      </div>
+
+      <div class="mini-panel">
+        <h4>Education Notice</h4>
+        <div class="small">This is a fictional learning game. It is not real financial advice.</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <section class="topbar" id="topbar"></section>
+      <section id="page"></section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="tutorialModal">
+    <div class="modal">
+      <h1>Start with RU$0. Build carefully.</h1>
+      <p class="muted">You must use bank loans, stocks, index funds, dividends, and risk control to reach RU$1,000,000,000 net worth.</p>
+      <div class="tutorial-list">
+        <div><strong>Borrow to begin</strong><br><span class="muted">You start with no cash and a RU$100,000 first-loan limit.</span></div>
+        <div><strong>Debt has interest</strong><br><span class="muted">Debt compounds once per in-game year at your credit-based rate.</span></div>
+        <div><strong>Diversify</strong><br><span class="muted">A concentrated portfolio can damage your credit score during crashes.</span></div>
+        <div><strong>Use index funds</strong><br><span class="muted">They grow slower than hot stocks but reduce single-company risk.</span></div>
+        <div><strong>Watch events</strong><br><span class="muted">World events last by severity: one star equals half a year.</span></div>
+        <div><strong>Survive the bad years</strong><br><span class="muted">Too much debt, negative net worth, and low credit can trigger bankruptcy.</span></div>
+      </div>
+      <button class="green" onclick="closeTutorial()">Begin investing</button>
+    </div>
+  </div>
+
+  <div class="screen" id="victoryScreen"></div>
+  <div class="screen" id="bankruptcyScreen"></div>
+
+  <script>
+    const SAVE_KEY = "ru_billionaire_single_file_save_v1";
+    const START_YEAR = 2026;
+    const GOAL_NET_WORTH = 1000000000;
+    const MONTHS_PER_REAL_SECOND = 12 / 60;
+    const MAX_NEWS = 180;
+
+    const tabs = [
+      ["dashboard", "Dashboard"],
+      ["market", "Market"],
+      ["portfolio", "Portfolio"],
+      ["bank", "Bank"],
+      ["brokers", "Brokers"],
+      ["advice", "Subscriptions / Advice"],
+      ["insurance", "Insurance"],
+      ["crypto", "Crypto"],
+      ["realestate", "Real Estate"],
+      ["rivals", "Rivals"],
+      ["news", "News / Events"],
+      ["rankings", "Rankings"],
+      ["tutorial", "Tutorial"]
+    ];
+
+    const industries = [
+      "AI", "Technology", "Semiconductor", "Banking", "Energy", "Renewable Energy",
+      "Food", "Consumer Goods", "Gaming", "Entertainment", "Healthcare", "Medical Technology",
+      "Real Estate", "Transportation", "Aviation", "Tourism", "Space Development", "Robotics",
+      "Fashion", "Luxury Brands", "Communication", "Logistics", "Defense", "Agriculture"
+    ];
+
+    const industryProfiles = {
+      "AI": { growth: 0.16, risk: 8, div: 0.002, type: "Fast-growing AI company", style: "momentum", desc: "profits are unstable, but it rises strongly during AI booms" },
+      "Technology": { growth: 0.12, risk: 7, div: 0.006, type: "Electric vehicle company", style: "growth", desc: "expands through platforms, software, and connected products" },
+      "Semiconductor": { growth: 0.13, risk: 7, div: 0.008, type: "Semiconductor company", style: "cycle", desc: "benefits from chip demand but suffers during supply shocks" },
+      "Banking": { growth: 0.055, risk: 4, div: 0.045, type: "High-dividend bank", style: "dividend", desc: "benefits from higher interest rates but suffers during banking crises" },
+      "Energy": { growth: 0.065, risk: 5, div: 0.032, type: "Energy company", style: "commodity", desc: "moves with fuel prices, geopolitics, and industrial demand" },
+      "Renewable Energy": { growth: 0.1, risk: 6, div: 0.012, type: "Renewable energy company", style: "policy", desc: "grows with clean-energy investment and environmental rules" },
+      "Food": { growth: 0.035, risk: 2, div: 0.026, type: "Stable food company", style: "defensive", desc: "growth is slow, but it is strong during recessions" },
+      "Consumer Goods": { growth: 0.045, risk: 3, div: 0.024, type: "Recession-resistant consumer goods company", style: "defensive", desc: "sells everyday products and stays resilient in weak economies" },
+      "Gaming": { growth: 0.11, risk: 7, div: 0.004, type: "Popular gaming company", style: "hit-driven", desc: "depends on hit releases and audience popularity" },
+      "Entertainment": { growth: 0.07, risk: 5, div: 0.012, type: "Entertainment company", style: "sentiment", desc: "rises with consumer spending and falls when budgets tighten" },
+      "Healthcare": { growth: 0.065, risk: 4, div: 0.018, type: "Healthcare company", style: "defensive", desc: "has stable demand and moderate growth" },
+      "Medical Technology": { growth: 0.12, risk: 6, div: 0.005, type: "Medical technology company", style: "innovation", desc: "can jump after successful clinical and device breakthroughs" },
+      "Real Estate": { growth: 0.055, risk: 5, div: 0.038, type: "Real estate company", style: "rate-sensitive", desc: "pays income but weakens when interest rates rise" },
+      "Transportation": { growth: 0.055, risk: 5, div: 0.014, type: "Transportation company", style: "cycle", desc: "depends on trade volumes and fuel costs" },
+      "Aviation": { growth: 0.07, risk: 7, div: 0.006, type: "Airline company", style: "event-sensitive", desc: "can recover quickly but is vulnerable to fuel spikes and travel shocks" },
+      "Tourism": { growth: 0.075, risk: 6, div: 0.01, type: "Tourism company", style: "event-sensitive", desc: "thrives during travel booms and suffers during global disruptions" },
+      "Space Development": { growth: 0.18, risk: 10, div: 0, type: "High-risk space company", style: "binary", desc: "can rise sharply after successful launches, but crash after failures" },
+      "Robotics": { growth: 0.145, risk: 9, div: 0, type: "Unprofitable but promising robotics company", style: "innovation", desc: "promising but often unprofitable and volatile" },
+      "Fashion": { growth: 0.06, risk: 5, div: 0.015, type: "Fashion company", style: "trend", desc: "depends on brand strength and consumer confidence" },
+      "Luxury Brands": { growth: 0.08, risk: 6, div: 0.018, type: "Luxury brand company weak during recessions", style: "cycle", desc: "strong during prosperity but weak during recessions" },
+      "Communication": { growth: 0.05, risk: 3, div: 0.032, type: "Communication company", style: "stable", desc: "offers steady infrastructure-like cash flow" },
+      "Logistics": { growth: 0.065, risk: 4, div: 0.018, type: "Logistics company", style: "cycle", desc: "benefits from trade and infrastructure investment" },
+      "Defense": { growth: 0.07, risk: 4, div: 0.02, type: "Defense company", style: "policy", desc: "rises with security spending and military contracts" },
+      "Agriculture": { growth: 0.055, risk: 4, div: 0.023, type: "Agricultural technology company", style: "commodity", desc: "responds to food demand, weather, and raw material prices" }
+    };
+
+    const companyNameParts = {
+      "AI": [["Auralink", "NeuroForge", "MindGrid", "SynthVista", "CortexRay"], ["AI", "Intelligence", "Cognition", "Analytics", "Neural"]],
+      "Technology": [["BlueCircuit", "CloudMotive", "QuantumNest", "VectorPeak", "UrbanVolt"], ["Technologies", "Systems", "Mobility", "Networks", "Labs"]],
+      "Semiconductor": [["SiliconHarbor", "NanoPulse", "WaferNova", "ChipSpring", "LogicVale"], ["Semiconductors", "Microdevices", "Chips", "Circuits", "Foundry"]],
+      "Banking": [["TrustBridge", "CivicLedger", "PrimeRiver", "OakVault", "Meridian"], ["Bank", "Financial", "Capital", "Bancorp", "Credit"]],
+      "Energy": [["PetraVolt", "NorthFlame", "TerraFuel", "DeepCurrent", "HelioGas"], ["Energy", "Resources", "Power", "Petroleum", "Fuelworks"]],
+      "Renewable Energy": [["SunHarbor", "WindLattice", "GreenAxis", "BrightTide", "EcoVolt"], ["Renewables", "Solar", "Energy", "Grid", "Power"]],
+      "Food": [["NovaGrain", "HarvestTable", "PurePantry", "RiverMills", "DailyRoot"], ["Foods", "Nutrition", "Mills", "Grocers", "Harvest"]],
+      "Consumer Goods": [["HomeKind", "EverBasket", "CleanNest", "DailyCrown", "BrightShelf"], ["Goods", "Products", "Household", "Essentials", "Brands"]],
+      "Gaming": [["PixelForge", "DragonLoop", "StarQuest", "PlayVista", "NeonArena"], ["Games", "Interactive", "Studios", "Playworks", "Entertainment"]],
+      "Entertainment": [["SilverStage", "StreamNova", "EchoSphere", "CineCloud", "BrightMuse"], ["Media", "Studios", "Entertainment", "Broadcast", "Shows"]],
+      "Healthcare": [["WellSpring", "CareBridge", "VitalCove", "HealthArc", "MediTrust"], ["Health", "Care", "Clinics", "Therapeutics", "Services"]],
+      "Medical Technology": [["PulseSight", "BioLumen", "SurgiNova", "NanoCure", "MedAxis"], ["Medical", "Devices", "Biotech", "Diagnostics", "MedTech"]],
+      "Real Estate": [["MetroHaven", "StoneRise", "UrbanNest", "AnchorHome", "CivicBlock"], ["Properties", "Realty", "Estates", "REIT", "Holdings"]],
+      "Transportation": [["RailFlow", "RoadVista", "TransitArc", "SwiftLine", "CargoMotion"], ["Transport", "Mobility", "Transit", "Rail", "Routes"]],
+      "Aviation": [["SkyBridge", "AeroMira", "CloudWing", "JetSpring", "Altura"], ["Air", "Aviation", "Airways", "Flights", "Aero"]],
+      "Tourism": [["VistaTrail", "HolidayNest", "TravelCove", "ResortAxis", "WanderWell"], ["Travel", "Tourism", "Resorts", "Hotels", "Journeys"]],
+      "Space Development": [["OrbitalRush", "LunaForge", "AstroGate", "NovaOrbit", "RocketVale"], ["Systems", "Space", "Launch", "Orbitals", "Aerospace"]],
+      "Robotics": [["MechaBloom", "RoboRiver", "ServoMind", "AutoLattice", "IronPulse"], ["Robotics", "Automation", "Machines", "Mechatronics", "Bots"]],
+      "Fashion": [["ThreadVista", "UrbanSilk", "ModeRiver", "CouturePeak", "FreshLoom"], ["Fashion", "Apparel", "Styles", "Wear", "Textiles"]],
+      "Luxury Brands": [["VelvetCrown", "AurumVale", "MaisonSol", "OpalGate", "RegalLine"], ["Luxury", "Brands", "Atelier", "Maison", "Couture"]],
+      "Communication": [["SignalBridge", "FiberNest", "WaveCove", "TeleArc", "ClearLink"], ["Communications", "Telecom", "Networks", "Signal", "Connect"]],
+      "Logistics": [["PortSwift", "RouteBridge", "BoxHarbor", "FreightNest", "ChainPulse"], ["Logistics", "Freight", "Supply", "Delivery", "Shipping"]],
+      "Defense": [["IronShield", "SentinelForge", "CivicArmor", "AegisVista", "FortLine"], ["Defense", "Security", "Systems", "Aerosystems", "Protection"]],
+      "Agriculture": [["AgriNova", "FieldPulse", "CropSpring", "SoilBridge", "GreenHarvest"], ["Agritech", "Farms", "Agriculture", "Crops", "Growers"]]
+    };
+
+    const newsTemplates = [
+      { title: "New product becomes a hit", effect: 0.11, tags: ["Technology", "AI", "Gaming", "Consumer Goods"] },
+      { title: "Earnings beat expectations", effect: 0.075, tags: [] },
+      { title: "Earnings disappoint", effect: -0.09, tags: [] },
+      { title: "CEO changes after strategic review", effect: -0.035, tags: [] },
+      { title: "Technology breakthrough announced", effect: 0.14, tags: ["AI", "Semiconductor", "Medical Technology", "Robotics"] },
+      { title: "Lawsuit problem worries investors", effect: -0.12, tags: [] },
+      { title: "Factory trouble slows deliveries", effect: -0.08, tags: ["Semiconductor", "Consumer Goods", "Food", "Transportation"] },
+      { title: "Expansion into a new market", effect: 0.065, tags: [] },
+      { title: "Large contract signed", effect: 0.105, tags: ["Defense", "Logistics", "Technology", "Communication"] },
+      { title: "Service outage hurts reputation", effect: -0.075, tags: ["Technology", "Gaming", "Communication"] },
+      { title: "New game becomes a hit", effect: 0.18, tags: ["Gaming", "Entertainment"] },
+      { title: "Rocket launch failure", effect: -0.22, tags: ["Space Development"] },
+      { title: "New medicine development succeeds", effect: 0.2, tags: ["Medical Technology", "Healthcare"] }
+    ];
+
+    const worldEventDefinitions = [
+      { name: "Global AI Boom", type: "positive", market: 0.035, volatility: 0.01, industries: { "AI": 0.18, "Semiconductor": 0.12, "Robotics": 0.1, "Technology": 0.07, "Banking": -0.01 }, summary: "AI, technology, and semiconductor stocks rise strongly.", credit: 0.5, rateBump: -0.002 },
+      { name: "Economic Growth Period", type: "positive", market: 0.055, volatility: -0.006, industries: { "Technology": 0.08, "Luxury Brands": 0.08, "Real Estate": 0.06, "Banking": 0.05, "Tourism": 0.05 }, summary: "Most stocks rise; debt risk eases slightly.", credit: 1.2, rateBump: -0.004 },
+      { name: "Interest Rate Cuts", type: "positive", market: 0.035, volatility: -0.004, industries: { "Real Estate": 0.09, "Technology": 0.05, "Banking": -0.025, "Renewable Energy": 0.05 }, summary: "Borrowing costs ease and rate-sensitive assets improve.", credit: 0.8, rateBump: -0.018 },
+      { name: "Technology Investment Boom", type: "positive", market: 0.03, volatility: 0.004, industries: { "Technology": 0.11, "AI": 0.1, "Semiconductor": 0.1, "Gaming": 0.04 }, summary: "Technology capital spending rises.", credit: 0.4, rateBump: -0.002 },
+      { name: "Renewable Energy Boom", type: "positive", market: 0.018, volatility: 0.002, industries: { "Renewable Energy": 0.16, "Energy": -0.035, "Semiconductor": 0.03 }, summary: "Clean power investment expands.", credit: 0.4, rateBump: 0 },
+      { name: "Consumer Spending Increase", type: "positive", market: 0.032, volatility: -0.002, industries: { "Consumer Goods": 0.06, "Entertainment": 0.07, "Fashion": 0.08, "Luxury Brands": 0.08, "Tourism": 0.07 }, summary: "Households spend more across travel, fashion, and entertainment.", credit: 0.6, rateBump: 0 },
+      { name: "Emerging Market Growth", type: "positive", market: 0.04, volatility: 0.003, industries: { "Logistics": 0.07, "Agriculture": 0.05, "Technology": 0.04, "Consumer Goods": 0.04 }, summary: "Global growth companies and logistics improve.", credit: 0.4, rateBump: -0.001 },
+      { name: "Medical Technology Breakthrough", type: "positive", market: 0.016, volatility: 0.004, industries: { "Medical Technology": 0.18, "Healthcare": 0.08, "AI": 0.03 }, summary: "Medical technology and healthcare stocks lead.", credit: 0.2, rateBump: 0 },
+      { name: "Gaming and Entertainment Boom", type: "positive", market: 0.02, volatility: 0.004, industries: { "Gaming": 0.14, "Entertainment": 0.11, "Technology": 0.03 }, summary: "Gaming and streaming audiences surge.", credit: 0.2, rateBump: 0 },
+      { name: "Space Development Investment Boom", type: "positive", market: 0.018, volatility: 0.012, industries: { "Space Development": 0.2, "Robotics": 0.07, "Defense": 0.04 }, summary: "Space companies attract speculative capital.", credit: 0.1, rateBump: 0 },
+      { name: "Infrastructure Investment Expansion", type: "positive", market: 0.026, volatility: -0.002, industries: { "Logistics": 0.09, "Transportation": 0.08, "Energy": 0.04, "Communication": 0.04 }, summary: "Infrastructure, logistics, and transport improve.", credit: 0.4, rateBump: 0 },
+      { name: "Tourism Recovery", type: "positive", market: 0.022, volatility: 0.002, industries: { "Tourism": 0.16, "Aviation": 0.12, "Entertainment": 0.06, "Energy": 0.03 }, summary: "Travel demand returns.", credit: 0.3, rateBump: 0 },
+      { name: "Political Recession", type: "negative", market: -0.07, volatility: 0.025, industries: { "Banking": -0.08, "Real Estate": -0.09, "Luxury Brands": -0.08, "Food": 0.01, "Consumer Goods": 0.01 }, summary: "Investor confidence falls; defensive stocks hold up better.", credit: -1.3, rateBump: 0.006 },
+      { name: "Pandemic Outbreak", type: "negative", market: -0.085, volatility: 0.035, industries: { "Aviation": -0.2, "Tourism": -0.2, "Medical Technology": 0.13, "Food": 0.045, "Consumer Goods": 0.04, "Gaming": 0.08, "Healthcare": 0.06 }, summary: "Aviation and tourism fall; medical technology, food, and gaming rise.", credit: -1.6, rateBump: 0.008 },
+      { name: "Global Economic Recession", type: "negative", market: -0.095, volatility: 0.03, industries: { "Food": 0.015, "Consumer Goods": 0.01, "Luxury Brands": -0.12, "Real Estate": -0.1, "Banking": -0.08, "Technology": -0.07 }, summary: "Most stocks fall; food and consumer goods stay more stable.", credit: -1.8, rateBump: 0.01 },
+      { name: "War Outbreak", type: "negative", market: -0.045, volatility: 0.05, industries: { "Energy": 0.17, "Defense": 0.19, "Aviation": -0.11, "Tourism": -0.13, "Food": 0.06, "Logistics": -0.04 }, summary: "Energy and defense rise; travel falls; markets become unstable.", credit: -1.0, rateBump: 0.008 },
+      { name: "Energy Crisis", type: "negative", market: -0.045, volatility: 0.034, industries: { "Energy": 0.2, "Aviation": -0.13, "Logistics": -0.1, "Transportation": -0.09, "Consumer Goods": -0.05 }, summary: "Energy rises while airlines, logistics, and consumers weaken.", credit: -0.8, rateBump: 0.006 },
+      { name: "Sharp Interest Rate Increase", type: "negative", market: -0.052, volatility: 0.026, industries: { "Banking": 0.055, "Real Estate": -0.15, "Technology": -0.09, "AI": -0.1, "Robotics": -0.12, "Space Development": -0.14 }, summary: "Loan costs rise; growth stocks and real estate fall.", credit: -1.0, rateBump: 0.035 },
+      { name: "Banking Crisis", type: "negative", market: -0.07, volatility: 0.036, industries: { "Banking": -0.2, "Real Estate": -0.1, "Communication": 0.01, "Food": 0.015 }, summary: "Banks suffer and credit tightens.", credit: -2.0, rateBump: 0.018 },
+      { name: "Supply Chain Disruption", type: "negative", market: -0.035, volatility: 0.025, industries: { "Semiconductor": -0.11, "Consumer Goods": -0.06, "Logistics": -0.07, "Technology": -0.05, "Food": -0.02 }, summary: "Production and logistics are disrupted.", credit: -0.7, rateBump: 0.004 },
+      { name: "Food Price Surge", type: "negative", market: -0.02, volatility: 0.018, industries: { "Food": 0.1, "Agriculture": 0.12, "Consumer Goods": -0.04, "Tourism": -0.03 }, summary: "Food and agriculture rise while consumers feel pressure.", credit: -0.5, rateBump: 0.005 },
+      { name: "Technology Stock Bubble Crash", type: "negative", market: -0.065, volatility: 0.045, industries: { "AI": -0.22, "Technology": -0.16, "Semiconductor": -0.15, "Robotics": -0.2, "Space Development": -0.12, "Food": 0.01 }, summary: "Speculative technology stocks fall sharply.", credit: -1.5, rateBump: 0.005 },
+      { name: "Real Estate Market Crash", type: "negative", market: -0.055, volatility: 0.03, industries: { "Real Estate": -0.22, "Banking": -0.12, "Luxury Brands": -0.05, "Consumer Goods": -0.025 }, summary: "Property prices and bank confidence fall.", credit: -1.3, rateBump: 0.01 },
+      { name: "Currency Crisis", type: "negative", market: -0.06, volatility: 0.04, industries: { "Banking": -0.1, "Energy": 0.04, "Agriculture": 0.03, "Luxury Brands": -0.07 }, summary: "Currency stress creates broad market volatility.", credit: -1.4, rateBump: 0.018 },
+      { name: "Consumer Spending Decline", type: "negative", market: -0.04, volatility: 0.022, industries: { "Consumer Goods": -0.035, "Entertainment": -0.1, "Fashion": -0.1, "Luxury Brands": -0.13, "Tourism": -0.08, "Food": 0.01 }, summary: "Discretionary spending weakens.", credit: -0.9, rateBump: 0.004 },
+      { name: "New Government Regulations", type: "neutral", market: -0.012, volatility: 0.016, industries: { "AI": -0.06, "Banking": -0.03, "Healthcare": -0.02, "Energy": -0.02 }, summary: "Regulated industries adjust to new rules.", credit: -0.2, rateBump: 0 },
+      { name: "Tax Changes", type: "neutral", market: -0.018, volatility: 0.018, industries: { "Luxury Brands": -0.04, "Real Estate": -0.03, "Technology": -0.02 }, summary: "Tax uncertainty moves valuations.", credit: -0.2, rateBump: 0.002 },
+      { name: "Stronger Environmental Rules", type: "neutral", market: -0.006, volatility: 0.014, industries: { "Renewable Energy": 0.11, "Energy": -0.08, "Transportation": -0.035, "Agriculture": -0.02 }, summary: "Renewables rise while fossil energy and transport face costs.", credit: 0.1, rateBump: 0 },
+      { name: "AI Regulation", type: "neutral", market: -0.014, volatility: 0.02, industries: { "AI": -0.11, "Technology": -0.04, "Semiconductor": -0.02, "Consumer Goods": 0.005 }, summary: "AI firms face compliance pressure.", credit: -0.2, rateBump: 0 },
+      { name: "Military Spending Increase", type: "neutral", market: 0.01, volatility: 0.008, industries: { "Defense": 0.16, "Technology": 0.02, "Aviation": 0.02 }, summary: "Defense stocks benefit from new contracts.", credit: 0.1, rateBump: 0.001 },
+      { name: "Raw Material Price Changes", type: "neutral", market: -0.005, volatility: 0.023, industries: { "Energy": 0.07, "Semiconductor": -0.04, "Agriculture": 0.04, "Consumer Goods": -0.035 }, summary: "Input costs shift winners and losers.", credit: -0.1, rateBump: 0.002 },
+      { name: "Immigration Policy Changes", type: "neutral", market: -0.006, volatility: 0.014, industries: { "Technology": -0.025, "Agriculture": -0.035, "Healthcare": -0.02, "Real Estate": -0.02 }, summary: "Labor-sensitive industries adjust.", credit: -0.1, rateBump: 0 },
+      { name: "Trade Rule Changes", type: "neutral", market: -0.018, volatility: 0.024, industries: { "Logistics": -0.08, "Semiconductor": -0.07, "Agriculture": -0.04, "Energy": 0.02 }, summary: "Global trade and supply chains shift.", credit: -0.3, rateBump: 0.003 },
+      { name: "New International Agreement", type: "neutral", market: 0.018, volatility: -0.004, industries: { "Logistics": 0.06, "Renewable Energy": 0.05, "Technology": 0.03, "Tourism": 0.03 }, summary: "Cross-border cooperation improves market confidence.", credit: 0.4, rateBump: -0.001 }
+    ];
+
+    const brokerDefinitions = [
+      {
+        id: "B0", name: "SafeBridge Capital", style: "Low-risk indexed income",
+        description: "A low-risk asset management company that mainly invests in index funds, dividend stocks, and stable companies.",
+        annualFee: 0.006, riskLevel: 2, expectedReturn: 0.055, minCapital: 5000, trustRating: 92,
+        strengths: "Good for beginners, lower drawdowns, stable dividend exposure.",
+        weaknesses: "Low return and slow compounding during strong bull markets.",
+        industries: ["Food", "Consumer Goods", "Communication", "Banking"], cryptoWeight: 0, performance: "Steady defensive allocation"
+      },
+      {
+        id: "B1", name: "ApexGrowth Partners", style: "Growth-focused broker",
+        description: "Invests in AI, technology, semiconductor, and high-growth companies.",
+        annualFee: 0.014, riskLevel: 6, expectedReturn: 0.105, minCapital: 25000, trustRating: 82,
+        strengths: "Strong during AI and technology booms.",
+        weaknesses: "Weak during tech crashes and rising-rate periods.",
+        industries: ["AI", "Technology", "Semiconductor", "Robotics"], cryptoWeight: 0.04, performance: "High-growth equity model"
+      },
+      {
+        id: "B2", name: "TitanRisk Ventures", style: "Very aggressive alternatives",
+        description: "A very aggressive investment company focused on crypto, space companies, robotics, and high-risk innovation stocks.",
+        annualFee: 0.027, riskLevel: 10, expectedReturn: 0.16, minCapital: 50000, trustRating: 61,
+        strengths: "Can make huge profits during speculative booms.",
+        weaknesses: "Can suffer huge losses during crashes and regulation shocks.",
+        industries: ["Space Development", "Robotics", "AI", "Medical Technology"], cryptoWeight: 0.28, performance: "Extreme innovation and crypto basket"
+      },
+      {
+        id: "B3", name: "DividendCore Management", style: "Stable income-focused broker",
+        description: "Focuses on dividend stocks, banks, consumer goods, and index funds.",
+        annualFee: 0.009, riskLevel: 3, expectedReturn: 0.065, minCapital: 10000, trustRating: 88,
+        strengths: "Stable income and good dividend returns in normal markets.",
+        weaknesses: "Lower growth and vulnerable to banking crises.",
+        industries: ["Banking", "Consumer Goods", "Food", "Real Estate", "Communication"], cryptoWeight: 0, performance: "Income and dividend tilt"
+      }
+    ];
+
+    const subscriptionPlans = [
+      { id: "A0", name: "Market Basic", cost: 1200, quality: 0.45, description: "Cheap summaries with general market hints.", strengths: "Low cost, basic advice.", weaknesses: "Often too general and sometimes late." },
+      { id: "A1", name: "Smart Investor Plus", cost: 6000, quality: 0.68, description: "Stock recommendations, risk warnings, and event explanations.", strengths: "More useful portfolio and event guidance.", weaknesses: "Medium cost and still imperfect." },
+      { id: "A2", name: "Elite Alpha Signals", cost: 24000, quality: 0.82, description: "Advanced recommendations and occasional early risk warnings.", strengths: "Best chance of useful advice.", weaknesses: "High cost and wrong signals during chaotic markets." }
+    ];
+
+    const insuranceProducts = [
+      { id: "I0", name: "Debt Protection Insurance", protects: "Pays part of interest or debt pressure during severe recessions, banking crises, or crashes.", basePremium: 0.018, flat: 900, coverage: 0.32, activeText: "Debt stress coverage", risks: ["Global Economic Recession", "Political Recession", "Banking Crisis", "Technology Stock Bubble Crash"] },
+      { id: "I1", name: "Portfolio Crash Insurance", protects: "Offsets part of portfolio losses during severe market crashes, pandemic, war, or recession.", basePremium: 0.014, flat: 1200, coverage: 0.2, activeText: "Portfolio loss buffer", risks: ["Global Economic Recession", "Pandemic Outbreak", "War Outbreak", "Political Recession", "Technology Stock Bubble Crash", "Real Estate Market Crash"] },
+      { id: "I2", name: "Business Income Insurance", protects: "Protects broker-managed income, dividends, and rental income during severe events.", basePremium: 0.008, flat: 800, coverage: 0.3, activeText: "Income protection", risks: ["Pandemic Outbreak", "War Outbreak", "Global Economic Recession", "Consumer Spending Decline"] }
+    ];
+
+    const cryptoEventDefinitions = [
+      { name: "Crypto Bull Market", effect: 0.22, volatility: 0.04, targets: {}, summary: "Most crypto rises strongly as speculation increases." },
+      { name: "Crypto Crash", effect: -0.28, volatility: 0.08, targets: {}, summary: "Most crypto falls sharply as fear spreads." },
+      { name: "Government Crypto Regulation", effect: -0.12, volatility: 0.05, targets: { MEME: -0.18, RUC: -0.1 }, summary: "Regulation pressures crypto, especially risky coins." },
+      { name: "Major Exchange Hack", effect: -0.18, volatility: 0.07, targets: {}, summary: "Trust falls after a fictional exchange hack." },
+      { name: "Bitcoin Halving-Style Event", effect: 0.04, volatility: 0.03, targets: { BTC: 0.18 }, summary: "Bitcoin-like scarcity narrative may support BTC over time." },
+      { name: "Institutional Investors Buying Crypto", effect: 0.13, volatility: 0.035, targets: { BTC: 0.09, ETHR: 0.07 }, summary: "Institutional buying supports larger crypto assets." },
+      { name: "Stablecoin Crisis", effect: -0.15, volatility: 0.065, targets: { RUC: -0.24 }, summary: "Stablecoin fears damage crypto liquidity." },
+      { name: "Meme Coin Hype", effect: 0.05, volatility: 0.09, targets: { MEME: 0.45 }, summary: "MemeRocket may rise sharply but can crash later." },
+      { name: "Blockchain Technology Breakthrough", effect: 0.1, volatility: 0.03, targets: { ETHR: 0.12, NVC: 0.16 }, summary: "Blockchain technology news supports smart-contract coins." }
+    ];
+
+    const cryptoDefinitions = [
+      { id: "C0", name: "Bitcoin", symbol: "BTC", description: "A Bitcoin-like scarce digital asset used here for education.", price: 64000, volatility: 9, riskLevel: 8, popularity: 95, sentiment: "Speculative but institutionally watched." },
+      { id: "C1", name: "Ethera", symbol: "ETHR", description: "A fictional smart-contract network token.", price: 3200, volatility: 10, riskLevel: 8, popularity: 82, sentiment: "Sensitive to technology upgrades." },
+      { id: "C2", name: "RuCoin", symbol: "RUC", description: "A fictional RU ecosystem coin with policy risk.", price: 18, volatility: 8, riskLevel: 7, popularity: 54, sentiment: "Local adoption is uneven." },
+      { id: "C3", name: "NovaChain", symbol: "NVC", description: "A high-growth blockchain infrastructure token.", price: 9, volatility: 11, riskLevel: 9, popularity: 66, sentiment: "Breakthrough potential with heavy speculation." },
+      { id: "C4", name: "MemeRocket", symbol: "MEME", description: "A meme coin that can surge and crash without fundamentals.", price: 0.22, volatility: 16, riskLevel: 10, popularity: 88, sentiment: "Social-media hype dominates price." }
+    ];
+
+    const propertyDefinitions = [
+      { id: "P0", name: "Cedar Small Apartment", type: "Small Apartment", purchasePrice: 85000, annualRent: 5400, maintenance: 1300, riskLevel: 2, occupancy: 0.94, location: 63, growth: 0.035, description: "A beginner-friendly apartment with low rent but steady demand.", tags: ["housing", "stable"] },
+      { id: "P1", name: "Maple Family House", type: "Family House", purchasePrice: 180000, annualRent: 11400, maintenance: 2900, riskLevel: 3, occupancy: 0.92, location: 70, growth: 0.042, description: "A stable long-term residential asset with moderate maintenance.", tags: ["housing", "stable"] },
+      { id: "P2", name: "Aurora Luxury Condo", type: "Luxury Condo", purchasePrice: 420000, annualRent: 26500, maintenance: 8200, riskLevel: 5, occupancy: 0.86, location: 82, growth: 0.052, description: "A premium condo that is attractive in booms and weak during recessions.", tags: ["luxury"] },
+      { id: "P3", name: "Harbor Commercial Building", type: "Commercial Building", purchasePrice: 900000, annualRent: 72000, maintenance: 22000, riskLevel: 6, occupancy: 0.82, location: 78, growth: 0.055, description: "A high-income commercial property sensitive to business cycles.", tags: ["commercial"] },
+      { id: "P4", name: "Vista Hotel Resort", type: "Hotel / Resort", purchasePrice: 1250000, annualRent: 118000, maintenance: 44000, riskLevel: 8, occupancy: 0.76, location: 86, growth: 0.065, description: "A tourism-driven property with high upside and sharp crisis risk.", tags: ["tourism", "luxury"] },
+      { id: "P5", name: "Northline Warehouse", type: "Warehouse", purchasePrice: 650000, annualRent: 47000, maintenance: 14000, riskLevel: 4, occupancy: 0.9, location: 74, growth: 0.048, description: "A logistics-focused warehouse with relatively stable occupancy.", tags: ["logistics"] },
+      { id: "P6", name: "Quantum Tech Office Campus", type: "Tech Office Campus", purchasePrice: 1500000, annualRent: 132000, maintenance: 52000, riskLevel: 7, occupancy: 0.81, location: 88, growth: 0.072, description: "A tech-heavy office campus that rises in booms and weakens in tech crashes.", tags: ["tech", "commercial"] },
+      { id: "P7", name: "Greenfield Farmland", type: "Farmland", purchasePrice: 260000, annualRent: 13500, maintenance: 4800, riskLevel: 2, occupancy: 0.96, location: 66, growth: 0.032, description: "A defensive farmland asset that benefits from food price pressure.", tags: ["agriculture", "stable"] }
+    ];
+
+    const rumorTemplates = [
+      { title: "Possible AI Breakthrough", description: "Analysts believe that a major AI company may announce a powerful new product soon.", targetType: "industry", target: "AI", accuracy: 0.65, effect: 0.13, months: 3, reliability: "Medium", risk: "Medium", resultTrue: "AI stocks jumped after the new product announcement.", resultFalse: "The AI product rumor was false and enthusiasm faded." },
+      { title: "Airline Demand May Collapse", description: "Travel activity appears to be slowing down. Some investors believe aviation and tourism stocks may suffer soon.", targetType: "industry", target: "Aviation", secondary: "Tourism", accuracy: 0.55, effect: -0.12, months: 4, reliability: "Low", risk: "High", resultTrue: "Aviation and tourism demand weakened as rumored.", resultFalse: "Travel demand held up better than rumor traders expected." },
+      { title: "Crypto Exchange Security Problem", description: "Online discussions suggest that a major crypto exchange may have a security issue.", targetType: "crypto", target: "Crypto", accuracy: 0.45, effect: -0.18, months: 2, reliability: "Low", risk: "Very high", resultTrue: "Crypto sold off after security fears were confirmed.", resultFalse: "The exchange security rumor was denied and crypto sentiment recovered." },
+      { title: "Energy Prices May Surge", description: "Global supply pressure may cause energy prices to rise.", targetType: "industry", target: "Energy", secondary: "Aviation", accuracy: 0.7, effect: 0.15, months: 5, reliability: "High", risk: "Medium", resultTrue: "Energy stocks rose while airlines and logistics struggled.", resultFalse: "Energy supply pressure eased and the rumor faded." },
+      { title: "Property Demand Cooling", description: "Mortgage data suggests property buyers are stepping back.", targetType: "realestate", target: "Real Estate", accuracy: 0.58, effect: -0.08, months: 4, reliability: "Medium", risk: "Medium", resultTrue: "Real estate values softened after the cooling signal.", resultFalse: "Property demand recovered and real estate investors relaxed." },
+      { title: "Robotics Contract Wave", description: "Procurement chatter points to large automation contracts.", targetType: "industry", target: "Robotics", accuracy: 0.6, effect: 0.12, months: 3, reliability: "Medium", risk: "High", resultTrue: "Robotics stocks rose after contract news was confirmed.", resultFalse: "The expected robotics contracts did not arrive." }
+    ];
+
+    const rivalDefinitions = [
+      { id: "R0", name: "Emma Safehold", style: "Conservative investor", netWorth: 240000, cash: 30000, debt: 0, risk: 2, focus: "index funds, dividend stocks, and real estate", strengths: "Loses less during recessions.", weaknesses: "Slow growth in speculative booms.", personality: "Calm, patient, and valuation-focused.", weights: { stable: 0.5, tech: 0.05, crypto: 0.02, realestate: 0.35, dividend: 0.25 } },
+      { id: "R1", name: "Kenji Riskmax", style: "Aggressive risk taker", netWorth: 180000, cash: 20000, debt: 70000, risk: 9, focus: "crypto, high-risk stocks, and leverage", strengths: "Can grow extremely fast.", weaknesses: "Can crash badly during crises.", personality: "Bold and impatient.", weights: { stable: 0.03, tech: 0.28, crypto: 0.35, realestate: 0.03, dividend: 0.02 } },
+      { id: "R2", name: "Olivia Techwave", style: "Technology specialist", netWorth: 220000, cash: 25000, debt: 25000, risk: 7, focus: "AI, semiconductors, robotics, and tech index funds", strengths: "Excellent in AI and tech booms.", weaknesses: "Weak during tech crashes.", personality: "Analytical and trend-aware.", weights: { stable: 0.08, tech: 0.55, crypto: 0.08, realestate: 0.02, dividend: 0.03 } },
+      { id: "R3", name: "Marcus Dividend", style: "Dividend and income investor", netWorth: 260000, cash: 35000, debt: 0, risk: 3, focus: "dividend stocks, banks, consumer goods, and rental properties", strengths: "Stable income.", weaknesses: "Lower explosive growth.", personality: "Income-first and disciplined.", weights: { stable: 0.35, tech: 0.05, crypto: 0.01, realestate: 0.2, dividend: 0.45 } },
+      { id: "R4", name: "Sofia Brickwell", style: "Real estate investor", netWorth: 300000, cash: 20000, debt: 90000, risk: 6, focus: "apartments, commercial buildings, warehouses, and hotels", strengths: "Strong during real estate booms.", weaknesses: "Weak when rates rise.", personality: "Asset-backed and deal-driven.", weights: { stable: 0.08, tech: 0.03, crypto: 0.01, realestate: 0.7, dividend: 0.08 } },
+      { id: "R5", name: "Leo Chainborn", style: "Crypto-focused investor", netWorth: 160000, cash: 18000, debt: 20000, risk: 10, focus: "crypto assets", strengths: "Huge upside in crypto bull markets.", weaknesses: "Extremely volatile.", personality: "Speculative and narrative-driven.", weights: { stable: 0.02, tech: 0.08, crypto: 0.7, realestate: 0.01, dividend: 0.01 } }
+    ];
+
+    let companies = [];
+    let indexFunds = [];
+    let brokers = [];
+    let cryptos = [];
+    let realEstateAssets = [];
+    let rivals = [];
+    let player = {};
+    let activeEvents = [];
+    let activeCryptoEvents = [];
+    let activeRumors = [];
+    let rumorLog = [];
+    let eventLog = [];
+    let newsLog = [];
+    let annualReports = [];
+    let currentTab = "dashboard";
+    let selectedAsset = null;
+    let lastRealTime = Date.now();
+    let accumulatedMonthProgress = 0;
+    let toastText = "";
+    let toastTimer = null;
+
+    function initGame() {
+      companies = generateCompanies();
+      indexFunds = generateIndexFunds(companies);
+      brokers = generateBrokers();
+      cryptos = generateCryptos();
+      realEstateAssets = generateRealEstateAssets();
+      rivals = generateRivals();
+      player = defaultPlayer();
+      activeEvents = [];
+      activeCryptoEvents = [];
+      activeRumors = [];
+      rumorLog = [];
+      eventLog = [];
+      newsLog = [];
+      annualReports = [];
+      addNews("Welcome to RU$ Billionaire", "Borrow carefully, diversify, and manage risk. This game is educational and fictional.", "Tutorial");
+      renderAll();
+      setTimeout(function() {
+        if (!player.tutorialSeen) document.getElementById("tutorialModal").classList.add("show");
+      }, 300);
+    }
+
+    function defaultPlayer() {
+      return {
+        cash: 0,
+        debt: 0,
+        creditScore: 60,
+        monthIndex: 0,
+        stockHoldings: {},
+        fundHoldings: {},
+        brokerAccounts: {},
+        cryptoHoldings: {},
+        realEstateHoldings: {},
+        subscriptions: {},
+        insurance: {},
+        insuranceClaims: {},
+        realizedPL: 0,
+        totalInterestPaid: 0,
+        totalDividends: 0,
+        totalBrokerFees: 0,
+        totalSubscriptionCosts: 0,
+        totalInsuranceCosts: 0,
+        totalInsuranceClaims: 0,
+        totalRentalIncome: 0,
+        totalMaintenanceCosts: 0,
+        yearDividends: 0,
+        yearInterest: 0,
+        yearBrokerFees: 0,
+        yearSubscriptionCosts: 0,
+        yearInsuranceCosts: 0,
+        yearInsuranceClaims: 0,
+        yearRentalIncome: 0,
+        yearMaintenanceCosts: 0,
+        yearRealEstateValueChange: 0,
+        lastRank: null,
+        yearsRankOne: 0,
+        annualStartNetWorth: 0,
+        annualEvents: [],
+        annualRumors: [],
+        assetHistory: [{ monthIndex: 0, value: 0 }],
+        speed: 1,
+        paused: false,
+        bankrupt: false,
+        bankruptcyReason: "",
+        victory: false,
+        hasWon: false,
+        victoryAcknowledged: false,
+        tutorialSeen: false
+      };
+    }
+
+    function generateTicker(name, used, i) {
+      const words = name.replace(/[^A-Za-z ]/g, "").split(/\s+/).filter(Boolean);
+      let ticker = words.map(w => w[0]).join("").slice(0, 4).toUpperCase();
+      if (ticker.length < 3) ticker = (words[0] || "RU").slice(0, 3).toUpperCase();
+      while (used.has(ticker)) ticker = ticker.slice(0, 3) + String.fromCharCode(65 + (i % 26));
+      used.add(ticker);
+      return ticker;
+    }
+
+    function generateCompanies() {
+      const list = [];
+      const usedNames = new Set();
+      const usedTickers = new Set();
+      let index = 0;
+      industries.forEach(function(industry) {
+        const profile = industryProfiles[industry];
+        const parts = companyNameParts[industry];
+        for (let j = 0; j < 5; j++) {
+          const name = parts[0][j % parts[0].length] + " " + parts[1][(j + Math.floor(j / 2)) % parts[1].length];
+          if (usedNames.has(name)) continue;
+          usedNames.add(name);
+          const riskJitter = Math.max(1, Math.min(10, profile.risk + Math.round(rand(-1.5, 1.5))));
+          const growthPotential = clamp(profile.growth + rand(-0.025, 0.035), -0.04, 0.25);
+          const dividendYield = Math.max(0, profile.div + rand(-0.005, 0.009));
+          const popularity = Math.round(clamp(45 + growthPotential * 190 + rand(-20, 20), 5, 100));
+          const financialHealth = Math.round(clamp(78 - riskJitter * 4 + dividendYield * 260 + rand(-15, 15), 8, 98));
+          const startPrice = rand(12, 220) * (1 + growthPotential * 1.5) / (1 + riskJitter * 0.03);
+          const company = {
+            id: "S" + index,
+            name,
+            ticker: generateTicker(name, usedTickers, index),
+            industry,
+            description: name + " is a fictional " + industry.toLowerCase() + " business. It " + profile.desc + ".",
+            currentPrice: roundMoney(startPrice),
+            lastPrice: roundMoney(startPrice),
+            growthPotential,
+            riskLevel: riskJitter,
+            dividendYield,
+            popularity,
+            financialHealth,
+            recentNews: "Quiet trading with no major company-specific update.",
+            newsImpact: 0,
+            companyType: profile.type,
+            movementStyle: profile.style,
+            history: [],
+            yearlySnapshots: []
+          };
+          company.history = createInitialHistory(company, 60);
+          company.currentPrice = last(company.history).price;
+          company.lastPrice = company.history[company.history.length - 2].price;
+          company.yearlySnapshots = getYearlySnapshots(company.history);
+          list.push(company);
+          index++;
+        }
+      });
+
+      const examples = [
+        {
+          name: "Auralink AI", ticker: "ALAI", industry: "AI",
+          description: "A fast-growing AI company. Profits are unstable, but it rises strongly during AI booms.",
+          companyType: "Fast-growing AI company", movementStyle: "momentum", growthPotential: 0.2, riskLevel: 9, dividendYield: 0, popularity: 88, financialHealth: 45
+        },
+        {
+          name: "NovaGrain Foods", ticker: "NGF", industry: "Food",
+          description: "A stable food company. Growth is slow, but it is strong during recessions.",
+          companyType: "Stable food company", movementStyle: "defensive", growthPotential: 0.04, riskLevel: 2, dividendYield: 0.028, popularity: 62, financialHealth: 88
+        },
+        {
+          name: "OrbitalRush Systems", ticker: "ORS", industry: "Space Development",
+          description: "A high-risk space development company. It can rise sharply after successful launches, but crash after failures.",
+          companyType: "High-risk space company", movementStyle: "binary", growthPotential: 0.22, riskLevel: 10, dividendYield: 0, popularity: 81, financialHealth: 28
+        },
+        {
+          name: "TrustBridge Bank", ticker: "TBB", industry: "Banking",
+          description: "A high-dividend bank. It benefits from higher interest rates, but suffers during banking crises.",
+          companyType: "High-dividend bank", movementStyle: "dividend", growthPotential: 0.055, riskLevel: 4, dividendYield: 0.052, popularity: 58, financialHealth: 78
+        }
+      ];
+
+      examples.forEach(function(ex) {
+        const existingIndex = list.findIndex(c => c.name === ex.name || c.ticker === ex.ticker);
+        const c = {
+          id: existingIndex >= 0 ? list[existingIndex].id : "S" + list.length,
+          name: ex.name,
+          ticker: ex.ticker,
+          industry: ex.industry,
+          description: ex.description,
+          currentPrice: roundMoney(rand(30, 180)),
+          lastPrice: 0,
+          growthPotential: ex.growthPotential,
+          riskLevel: ex.riskLevel,
+          dividendYield: ex.dividendYield,
+          popularity: ex.popularity,
+          financialHealth: ex.financialHealth,
+          recentNews: "Investor watchlists are focused on this company.",
+          newsImpact: 0,
+          companyType: ex.companyType,
+          movementStyle: ex.movementStyle,
+          history: [],
+          yearlySnapshots: []
+        };
+        c.history = createInitialHistory(c, 60);
+        c.currentPrice = last(c.history).price;
+        c.lastPrice = c.history[c.history.length - 2].price;
+        c.yearlySnapshots = getYearlySnapshots(c.history);
+        if (existingIndex >= 0) list[existingIndex] = c; else list.push(c);
+      });
+
+      return list.slice(0, 124);
+    }
+
+    function createInitialHistory(asset, months) {
+      const hist = [];
+      let price = Math.max(2, asset.currentPrice * rand(0.55, 0.95));
+      for (let m = -months + 1; m <= 0; m++) {
+        const drift = asset.growthPotential / 12;
+        const riskVol = (asset.riskLevel || asset.risk || 4) / 100;
+        const shock = rand(-riskVol, riskVol) * 0.8;
+        const dividendStability = (asset.dividendYield || 0) * 0.08;
+        const trend = drift + shock - dividendStability;
+        price = Math.max(0.5, price * (1 + trend));
+        hist.push({ monthIndex: m, price: roundMoney(price) });
+      }
+      return hist;
+    }
+
+    function generateIndexFunds(stocks) {
+      const defs = [
+        {
+          id: "F0", name: "RU500 Index", ticker: "RU500",
+          description: "A stable index like the S&P 500. It represents large companies overall. Lower risk and steady long-term growth.",
+          industries: industries.slice(), riskLevel: 3, averageGrowthRate: 0.065, dividendYield: 0.018, price: 100
+        },
+        {
+          id: "F1", name: "RU Tech 100", ticker: "RUTEC",
+          description: "A technology-focused index including AI, tech, and semiconductor companies. Higher growth but weaker during tech crashes.",
+          industries: ["AI", "Technology", "Semiconductor", "Gaming", "Robotics"], riskLevel: 6, averageGrowthRate: 0.105, dividendYield: 0.006, price: 80
+        },
+        {
+          id: "F2", name: "RU Energy Index", ticker: "RUEN",
+          description: "An energy-focused index. It rises during wars and energy crises.",
+          industries: ["Energy", "Renewable Energy", "Transportation", "Logistics"], riskLevel: 5, averageGrowthRate: 0.06, dividendYield: 0.026, price: 70
+        },
+        {
+          id: "F3", name: "RU Global Growth", ticker: "RUGG",
+          description: "An index focused on global growth companies. Strong during economic growth periods.",
+          industries: ["Technology", "Consumer Goods", "Logistics", "Luxury Brands", "Medical Technology"], riskLevel: 5, averageGrowthRate: 0.085, dividendYield: 0.012, price: 90
+        },
+        {
+          id: "F4", name: "RU Dividend 50", ticker: "RUDIV",
+          description: "An index focused on high-dividend companies. Stable but slower growth.",
+          industries: ["Banking", "Food", "Consumer Goods", "Communication", "Real Estate", "Energy"], riskLevel: 2, averageGrowthRate: 0.045, dividendYield: 0.04, price: 60
+        },
+        {
+          id: "F5", name: "RU High Risk Innovation", ticker: "RUINN",
+          description: "An index focused on AI, space, robotics, and medical technology. High risk and high reward.",
+          industries: ["AI", "Space Development", "Robotics", "Medical Technology", "Semiconductor"], riskLevel: 8, averageGrowthRate: 0.13, dividendYield: 0.002, price: 55
+        }
+      ];
+      return defs.map(function(f) {
+        const fund = {
+          id: f.id,
+          name: f.name,
+          ticker: f.ticker,
+          description: f.description,
+          currentPrice: f.price,
+          lastPrice: f.price,
+          riskLevel: f.riskLevel,
+          averageGrowthRate: f.averageGrowthRate,
+          dividendYield: f.dividendYield,
+          mainIndustries: f.industries,
+          history: [],
+          yearlySnapshots: []
+        };
+        fund.history = createInitialFundHistory(fund, 60);
+        fund.currentPrice = last(fund.history).price;
+        fund.lastPrice = fund.history[fund.history.length - 2].price;
+        fund.yearlySnapshots = getYearlySnapshots(fund.history);
+        return fund;
+      });
+    }
+
+    function generateBrokers() {
+      return brokerDefinitions.map(function(b) {
+        const broker = Object.assign({}, b, {
+          currentValue: 0,
+          lastReturn: 0,
+          history: [{ monthIndex: 0, price: 0 }],
+          recentNews: "No major broker-specific update."
+        });
+        return broker;
+      });
+    }
+
+    function generateCryptos() {
+      return cryptoDefinitions.map(function(c) {
+        const asset = Object.assign({}, c, {
+          currentPrice: c.price,
+          lastPrice: c.price,
+          recentNews: c.sentiment,
+          history: []
+        });
+        asset.history = createInitialPriceHistory(c.price, 0.11, c.volatility / 55, 60);
+        asset.currentPrice = last(asset.history).price;
+        asset.lastPrice = asset.history[asset.history.length - 2].price;
+        return asset;
+      });
+    }
+
+    function generateRealEstateAssets() {
+      return propertyDefinitions.map(function(p) {
+        const asset = Object.assign({}, p, {
+          currentValue: p.purchasePrice,
+          lastValue: p.purchasePrice,
+          condition: 100,
+          incomeHistory: [],
+          history: createInitialPriceHistory(p.purchasePrice, p.growth, p.riskLevel / 260, 60)
+        });
+        asset.currentValue = last(asset.history).price;
+        asset.lastValue = asset.history[asset.history.length - 2].price;
+        return asset;
+      });
+    }
+
+    function generateRivals() {
+      return rivalDefinitions.map(function(r) {
+        const rival = Object.assign({}, r, {
+          currentNetWorth: r.netWorth,
+          startYearNetWorth: r.netWorth,
+          lastYearReturn: 0,
+          bankrupt: false,
+          rank: 0,
+          mainInvestments: r.focus,
+          history: [{ monthIndex: 0, value: r.netWorth }]
+        });
+        return rival;
+      });
+    }
+
+    function createInitialPriceHistory(start, annualGrowth, monthlyVol, months) {
+      const hist = [];
+      let price = Math.max(0.0001, start * rand(0.75, 1.05));
+      for (let m = -months + 1; m <= 0; m++) {
+        price = Math.max(0.0001, price * (1 + annualGrowth / 12 + rand(-monthlyVol, monthlyVol)));
+        hist.push({ monthIndex: m, price: roundMoney(price) });
+      }
+      return hist;
+    }
+
+    function createInitialFundHistory(fund, months) {
+      const hist = [];
+      let price = Math.max(5, fund.currentPrice * rand(0.75, 1.02));
+      for (let m = -months + 1; m <= 0; m++) {
+        const drift = fund.averageGrowthRate / 12;
+        const vol = fund.riskLevel / 160;
+        price = Math.max(1, price * (1 + drift + rand(-vol, vol)));
+        hist.push({ monthIndex: m, price: roundMoney(price) });
+      }
+      return hist;
+    }
+
+    function renderAll() {
+      renderNav();
+      renderSpeedControls();
+      renderTopbar();
+      renderPage();
+      renderEndScreens();
+    }
+
+    function renderNav() {
+      const nav = document.getElementById("nav");
+      nav.innerHTML = tabs.map(function(tab) {
+        return "<button class='" + (currentTab === tab[0] ? "active" : "") + "' onclick=\"setTab('" + tab[0] + "')\"><span>" + tab[1] + "</span></button>";
+      }).join("");
+    }
+
+    function renderSpeedControls() {
+      const speeds = [
+        ["pause", "Pause"],
+        [0.5, "0.5x"],
+        [1, "1x"],
+        [2, "2x"],
+        [5, "5x"]
+      ];
+      document.getElementById("speedControls").innerHTML = speeds.map(function(s) {
+        const active = s[0] === "pause" ? player.paused : (!player.paused && player.speed === s[0]);
+        return "<button class='" + (active ? "active" : "") + "' onclick=\"setSpeed('" + s[0] + "')\">" + s[1] + "</button>";
+      }).join("");
+    }
+
+    function renderTopbar() {
+      const values = getPortfolioValues();
+      document.getElementById("topbar").innerHTML = [
+        statHtml("Game date", formatDate()),
+        statHtml("Total assets", money(values.totalAssets)),
+        statHtml("Cash", money(player.cash)),
+        statHtml("Debt", money(player.debt), player.debt > 0 ? "negative" : ""),
+        statHtml("Net worth", money(values.netWorth), values.netWorth >= 0 ? "positive" : "negative"),
+        statHtml("Credit score", Math.round(player.creditScore) + "/100")
+      ].join("");
+    }
+
+    function statHtml(label, value, cls) {
+      return "<div class='stat'><label>" + label + "</label><strong class='" + (cls || "") + "'>" + value + "</strong></div>";
+    }
+
+    function renderPage() {
+      if (currentTab === "dashboard") renderDashboard();
+      if (currentTab === "market") renderMarket();
+      if (currentTab === "portfolio") renderPortfolio();
+      if (currentTab === "bank") renderBank();
+      if (currentTab === "brokers") renderBrokers();
+      if (currentTab === "advice") renderAdvice();
+      if (currentTab === "insurance") renderInsurance();
+      if (currentTab === "crypto") renderCrypto();
+      if (currentTab === "realestate") renderRealEstate();
+      if (currentTab === "rivals") renderRivals();
+      if (currentTab === "news") renderNews();
+      if (currentTab === "rankings") renderRankings();
+      if (currentTab === "tutorial") renderTutorialPage();
+    }
+
+    function renderDashboard() {
+      const values = getPortfolioValues();
+      const progress = Math.max(0, Math.min(100, values.netWorth / GOAL_NET_WORTH * 100));
+      const warnings = getRiskWarnings();
+      const active = activeEvents.length ? activeEvents.map(eventHtml).join("") : "<p class='muted'>No active world events.</p>";
+      const activeSubs = subscriptionPlans.filter(p => player.subscriptions[p.id]).map(p => p.name).join(", ") || "None";
+      const activeIns = insuranceProducts.filter(p => player.insurance[p.id]).map(p => p.name).join(", ") || "None";
+      const rankInfo = getPlayerRankInfo();
+      const rumorSummary = activeRumors.length ? activeRumors.map(r => `<div class="warning-box">${escapeHtml(r.title)} · ${Math.round(r.accuracy * 100)}% estimate · confirms in ${Math.max(0, r.confirmMonth - player.monthIndex)} months</div>`).join("") : "<p class='muted'>No active rumors.</p>";
+      document.getElementById("page").innerHTML = `
+        <div class="page-header">
+          <div>
+            <h1>Dashboard</h1>
+            <p>Reach RU$1,000,000,000 net worth through leverage, markets, dividends, and restraint.</p>
+          </div>
+          <div class="pill ${player.paused ? "yellow" : "green"}">${player.paused ? "Paused" : player.speed + "x speed"}</div>
+        </div>
+        <div class="grid">
+          <div class="card span-8">
+            <h2>Asset history</h2>
+            <canvas id="assetChart" width="900" height="320"></canvas>
+          </div>
+          <div class="card span-4">
+            <h2>Goal progress</h2>
+            <div class="progress"><div style="width:${progress}%"></div></div>
+            <div class="metric"><span>Progress</span><strong>${progress.toFixed(4)}%</strong></div>
+            <div class="metric"><span>Remaining</span><strong>${money(Math.max(0, GOAL_NET_WORTH - values.netWorth))}</strong></div>
+            <div class="metric"><span>Stock portfolio value</span><strong>${money(values.stockValue)}</strong></div>
+            <div class="metric"><span>Index fund portfolio value</span><strong>${money(values.fundValue)}</strong></div>
+            <div class="metric"><span>Broker account value</span><strong>${money(values.brokerValue)}</strong></div>
+            <div class="metric"><span>Crypto value</span><strong>${money(values.cryptoValue)}</strong></div>
+            <div class="metric"><span>Real estate value</span><strong>${money(values.realEstateValue)}</strong></div>
+            <div class="metric"><span>Player rank</span><strong>#${rankInfo.rank} of ${rankInfo.total}</strong></div>
+            <div class="metric"><span>Total profit/loss</span><strong class="${values.totalPL >= 0 ? "positive" : "negative"}">${money(values.totalPL)}</strong></div>
+            <div class="metric"><span>Annual dividend income</span><strong>${money(values.annualDividendIncome)}</strong></div>
+            ${player.hasWon ? `<button class="secondary" style="width:100%;margin-top:10px" onclick="viewVictoryScreen()">View Victory Screen</button>` : ""}
+          </div>
+          <div class="card span-6">
+            <h2>Risk warnings</h2>
+            ${warnings.length ? warnings.map(w => `<div class="${w.level === "danger" ? "danger-box" : "warning-box"}">${w.text}</div>`).join("") : `<div class="success-box">Your current risk level is manageable.</div>`}
+          </div>
+          <div class="card span-6">
+            <h2>Current world events</h2>
+            <div class="events-list">${active}</div>
+          </div>
+          <div class="card span-6">
+            <h2>Subscriptions & insurance</h2>
+            <div class="metric"><span>Active subscriptions</span><strong>${escapeHtml(activeSubs)}</strong></div>
+            <div class="metric"><span>Active insurance</span><strong>${escapeHtml(activeIns)}</strong></div>
+            <div class="metric"><span>Nearest rival above</span><strong>${rankInfo.above ? escapeHtml(rankInfo.above.name) + " by " + money(rankInfo.aboveGap) : "None"}</strong></div>
+          </div>
+          <div class="card span-6">
+            <h2>Active rumors</h2>
+            ${rumorSummary}
+          </div>
+          <div class="card span-12">
+            <h2>Latest news</h2>
+            <div class="news-feed">${newsLog.slice(0, 8).map(newsHtml).join("")}</div>
+          </div>
+        </div>
+      `;
+      drawLineChart("assetChart", player.assetHistory.map(p => ({ label: dateFromMonth(p.monthIndex), value: p.value })), { color: "#2463eb", fill: "rgba(36,99,235,0.12)", money: true });
+    }
+
+    function renderMarket() {
+      const search = getElValue("marketSearch", "");
+      const industryFilter = getElValue("industryFilter", "All");
+      const riskFilter = getElValue("riskFilter", "All");
+      const dividendFilter = getElValue("dividendFilter", "All");
+      const typeFilter = getElValue("typeFilter", "All");
+      const sortFilter = getElValue("sortFilter", "name");
+      let rows = [];
+      if (typeFilter !== "Funds only") rows = rows.concat(companies.map(c => ({ kind: "stock", asset: c })));
+      if (typeFilter !== "Stocks only") rows = rows.concat(indexFunds.map(f => ({ kind: "fund", asset: f })));
+      rows = rows.filter(function(row) {
+        const a = row.asset;
+        const text = (a.name + " " + a.ticker + " " + (a.industry || "")).toLowerCase();
+        const risk = a.riskLevel;
+        const industry = row.kind === "stock" ? a.industry : "Index Fund";
+        const divOk = dividendFilter === "All" || (dividendFilter === "Dividend yes" ? a.dividendYield > 0.001 : a.dividendYield <= 0.001);
+        const riskOk = riskFilter === "All" || (riskFilter === "Low" && risk <= 3) || (riskFilter === "Medium" && risk >= 4 && risk <= 6) || (riskFilter === "High" && risk >= 7);
+        const industryOk = industryFilter === "All" || industry === industryFilter || (row.kind === "fund" && industryFilter === "Index Fund");
+        return text.includes(search.toLowerCase()) && riskOk && industryOk && divOk;
+      });
+      rows.sort(function(a, b) {
+        if (sortFilter === "gainers") return percentChange(b.asset) - percentChange(a.asset);
+        if (sortFilter === "losers") return percentChange(a.asset) - percentChange(b.asset);
+        if (sortFilter === "price") return b.asset.currentPrice - a.asset.currentPrice;
+        if (sortFilter === "risk") return b.asset.riskLevel - a.asset.riskLevel;
+        if (sortFilter === "dividend") return b.asset.dividendYield - a.asset.dividendYield;
+        return a.asset.name.localeCompare(b.asset.name);
+      });
+
+      document.getElementById("page").innerHTML = `
+        <div class="page-header">
+          <div>
+            <h1>Market</h1>
+            <p>${companies.length} fictional stocks and ${indexFunds.length} index funds. Prices update automatically each in-game month.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="toolbar">
+            <input id="marketSearch" value="${escapeHtml(search)}" placeholder="Search company or ticker" oninput="renderMarket()">
+            <select id="industryFilter" onchange="renderMarket()">${optionList(["All"].concat(industries).concat(["Index Fund"]), industryFilter)}</select>
+            <select id="riskFilter" onchange="renderMarket()">${optionList(["All", "Low", "Medium", "High"], riskFilter)}</select>
+            <select id="dividendFilter" onchange="renderMarket()">${optionList(["All", "Dividend yes", "Dividend no"], dividendFilter)}</select>
+            <select id="typeFilter" onchange="renderMarket()">${optionList(["All", "Stocks only", "Funds only"], typeFilter)}</select>
+          </div>
+          <div class="toolbar" style="grid-template-columns:1fr 160px">
+            <select id="sortFilter" onchange="renderMarket()">${optionList([["name","Name"],["gainers","Sort by gainers"],["losers","Sort by losers"],["price","Price"],["risk","Highest risk"],["dividend","Dividend yield"]], sortFilter)}</select>
+            <button class="secondary" onclick="renderMarket()">Refresh</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Name</th><th>Ticker</th><th>Type</th><th>Industry</th><th>Price</th><th>Change</th><th>Risk</th><th>Dividend</th><th>Actions</th></tr></thead>
+              <tbody>${rows.map(marketRowHtml).join("")}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function marketRowHtml(row) {
+      const a = row.asset;
+      const change = percentChange(a);
+      const id = a.id;
+      return `<tr>
+        <td><strong>${a.name}</strong><br><span class="small">${escapeHtml((a.description || "").slice(0, 110))}</span></td>
+        <td><span class="pill gray">${a.ticker}</span></td>
+        <td>${row.kind === "stock" ? "Stock" : "Index fund"}</td>
+        <td>${row.kind === "stock" ? a.industry : "Index Fund"}</td>
+        <td>${money(a.currentPrice)}</td>
+        <td class="${change >= 0 ? "positive" : "negative"}">${signedPct(change)}</td>
+        <td>${riskPill(a.riskLevel)}</td>
+        <td>${pct(a.dividendYield)}</td>
+        <td class="actions">
+          <button onclick="showDetail('${row.kind}','${id}')">Detail</button>
+          <button class="green" onclick="quickTrade('${row.kind}','${id}','buy')">Buy</button>
+          <button class="secondary" onclick="quickTrade('${row.kind}','${id}','sell')">Sell</button>
+        </td>
+      </tr>`;
+    }
+
+    function showDetail(kind, id) {
+      selectedAsset = { kind, id };
+      renderDetail(kind, id);
+    }
+
+    function renderDetail(kind, id) {
+      const a = kind === "stock" ? companies.find(c => c.id === id) : indexFunds.find(f => f.id === id);
+      if (!a) {
+        currentTab = "market";
+        renderAll();
+        return;
+      }
+      const holding = getHolding(kind, id);
+      const snapshots = getYearlySnapshots(a.history).slice(-5);
+      const detailRows = kind === "stock"
+        ? `
+          <div class="metric"><span>Growth potential</span><strong>${pct(a.growthPotential)}</strong></div>
+          <div class="metric"><span>Risk level</span><strong>${a.riskLevel}/10</strong></div>
+          <div class="metric"><span>Popularity</span><strong>${a.popularity}/100</strong></div>
+          <div class="metric"><span>Financial health</span><strong>${a.financialHealth}/100</strong></div>
+          <div class="metric"><span>Dividend yield</span><strong>${pct(a.dividendYield)}</strong></div>
+          <div class="metric"><span>Company type</span><strong>${a.companyType}</strong></div>
+          <div class="metric"><span>Movement style</span><strong>${a.movementStyle}</strong></div>
+        `
+        : `
+          <div class="metric"><span>Risk level</span><strong>${a.riskLevel}/10</strong></div>
+          <div class="metric"><span>Average growth rate</span><strong>${pct(a.averageGrowthRate)}</strong></div>
+          <div class="metric"><span>Dividend yield</span><strong>${pct(a.dividendYield)}</strong></div>
+          <div class="metric"><span>Main industries</span><strong>${a.mainIndustries.join(", ")}</strong></div>
+        `;
+      document.getElementById("page").innerHTML = `
+        <div class="page-header">
+          <div>
+            <h1>${a.name}</h1>
+            <p>${a.ticker} · ${kind === "stock" ? a.industry : "Index Fund"}</p>
+          </div>
+          <button class="secondary" onclick="setTab('market')">Back to market</button>
+        </div>
+        <div class="grid">
+          <div class="card span-8">
+            <h2>Price chart</h2>
+            <canvas id="detailChart" width="900" height="380"></canvas>
+            <p class="small">Past 5 years of price data. Red line, light red area, and latest-price marker.</p>
+          </div>
+          <div class="card span-4">
+            <h2>Investment panel</h2>
+            <div class="metric"><span>Current price</span><strong>${money(a.currentPrice)}</strong></div>
+            <div class="metric"><span>Last month change</span><strong class="${percentChange(a) >= 0 ? "positive" : "negative"}">${signedPct(percentChange(a))}</strong></div>
+            <div class="metric"><span>Your shares</span><strong>${formatShares(holding.shares)}</strong></div>
+            <div class="metric"><span>Average price</span><strong>${money(holding.avg || 0)}</strong></div>
+            <div class="trade-box">
+              <input id="detailShares" type="number" min="0" step="1" placeholder="Shares">
+              <button class="green" onclick="trade('${kind}','${id}','buy','detailShares')">Buy</button>
+              <button class="secondary" onclick="trade('${kind}','${id}','sell','detailShares')">Sell</button>
+            </div>
+          </div>
+          <div class="card span-5">
+            <h2>Profile</h2>
+            <p>${escapeHtml(a.description)}</p>
+            ${detailRows}
+          </div>
+          <div class="card span-3">
+            <h2>Past 5 years</h2>
+            ${snapshots.map(s => `<div class="metric"><span>${s.year}</span><strong>${money(s.price)}</strong></div>`).join("")}
+          </div>
+          <div class="card span-4">
+            <h2>News</h2>
+            <div class="news-item">
+              <h3>${escapeHtml(a.recentNews || "No major news")}</h3>
+              <p>Affected ticker: ${a.ticker}. Company news directly changes this asset's price.</p>
+            </div>
+          </div>
+        </div>
+      `;
+      drawLineChart("detailChart", a.history.slice(-60).map(h => ({ label: dateFromMonth(h.monthIndex), value: h.price })), { color: "#d7263d", fill: "rgba(215,38,61,0.14)", money: true, latestCircle: true });
+      currentTab = "market";
+      renderNav();
+    }
+
+    function renderPortfolio() {
+      const values = getPortfolioValues();
+      const stockRows = Object.keys(player.stockHoldings).map(id => holdingRowHtml("stock", id)).join("");
+      const fundRows = Object.keys(player.fundHoldings).map(id => holdingRowHtml("fund", id)).join("");
+      const brokerRows = brokers.map(brokerPortfolioRowHtml).join("");
+      const cryptoRows = Object.keys(player.cryptoHoldings).map(cryptoHoldingRowHtml).join("");
+      const realEstateRows = Object.keys(player.realEstateHoldings).map(realEstateHoldingRowHtml).join("");
+      const allocations = getAllocations();
+      document.getElementById("page").innerHTML = `
+        <div class="page-header">
+          <div>
+            <h1>Portfolio</h1>
+            <p>All asset types are counted in net worth: cash, stocks, index funds, brokers, crypto, real estate, and debt.</p>
+          </div>
+        </div>
+        <div class="grid">
+          <div class="card span-4">
+            <h2>Portfolio summary</h2>
+            <div class="metric"><span>Stock portfolio value</span><strong>${money(values.stockValue)}</strong></div>
+            <div class="metric"><span>Index fund portfolio value</span><strong>${money(values.fundValue)}</strong></div>
+            <div class="metric"><span>Broker-managed assets</span><strong>${money(values.brokerValue)}</strong></div>
+            <div class="metric"><span>Crypto value</span><strong>${money(values.cryptoValue)}</strong></div>
+            <div class="metric"><span>Real estate value</span><strong>${money(values.realEstateValue)}</strong></div>
+            <div class="metric"><span>Cash</span><strong>${money(player.cash)}</strong></div>
+            <div class="metric"><span>Debt</span><strong class="negative">${money(player.debt)}</strong></div>
+            <div class="metric"><span>Total assets</span><strong>${money(values.totalAssets)}</strong></div>
+            <div class="metric"><span>Net worth</span><strong class="${values.netWorth >= 0 ? "positive" : "negative"}">${money(values.netWorth)}</strong></div>
+            <div class="metric"><span>Unrealized P/L</span><strong class="${values.unrealizedPL >= 0 ? "positive" : "negative"}">${money(values.unrealizedPL)}</strong></div>
+            <div class="metric"><span>Annual dividend income</span><strong>${money(values.annualDividendIncome)}</strong></div>
+            <div class="metric"><span>Annual rental income</span><strong>${money(values.annualRentalIncome)}</strong></div>
+            <div class="metric"><span>Insurance costs paid</span><strong>${money(player.totalInsuranceCosts)}</strong></div>
+            <div class="metric"><span>Subscription costs paid</span><strong>${money(player.totalSubscriptionCosts)}</strong></div>
+          </div>
+          <div class="card span-8">
+            <h2>Portfolio allocation</h2>
+            <div class="allocation-bar">${allocations.map(a => `<div title="${a.label} ${a.pct.toFixed(1)}%" style="width:${a.pct}%;background:${a.color}"></div>`).join("")}</div>
+            ${allocations.map(a => `<div class="metric"><span>${a.label}</span><strong>${a.pct.toFixed(1)}%</strong></div>`).join("") || "<p class='muted'>No investments yet.</p>"}
+          </div>
+          <div class="card span-12">
+            <h2>Owned stocks</h2>
+            <div class="table-wrap">
+              <table><thead><tr><th>Company</th><th>Shares</th><th>Average price</th><th>Current price</th><th>Current value</th><th>Profit/Loss</th><th>P/L %</th><th>Dividend income</th><th>Actions</th></tr></thead>
+              <tbody>${stockRows || "<tr><td colspan='9'>No stocks owned.</td></tr>"}</tbody></table>
+            </div>
+          </div>
+          <div class="card span-12">
+            <h2>Owned index funds</h2>
+            <div class="table-wrap">
+              <table><thead><tr><th>Fund</th><th>Shares</th><th>Average price</th><th>Current price</th><th>Current value</th><th>Profit/Loss</th><th>P/L %</th><th>Dividend income</th><th>Actions</th></tr></thead>
+              <tbody>${fundRows || "<tr><td colspan='9'>No index funds owned.</td></tr>"}</tbody></table>
+            </div>
+          </div>
+          <div class="card span-12">
+            <h2>Broker-managed assets</h2>
+            <div class="table-wrap">
+              <table><thead><tr><th>Broker</th><th>Style</th><th>Value</th><th>Deposited cost</th><th>Profit/Loss</th><th>Annual fee</th><th>Actions</th></tr></thead>
+              <tbody>${brokerRows || "<tr><td colspan='7'>No broker accounts.</td></tr>"}</tbody></table>
+            </div>
+          </div>
+          <div class="card span-12">
+            <h2>Crypto holdings</h2>
+            <div class="table-wrap">
+              <table><thead><tr><th>Crypto</th><th>Units</th><th>Average price</th><th>Current price</th><th>Current value</th><th>Profit/Loss</th><th>P/L %</th><th>Actions</th></tr></thead>
+              <tbody>${cryptoRows || "<tr><td colspan='8'>No crypto owned.</td></tr>"}</tbody></table>
+            </div>
+          </div>
+          <div class="card span-12">
+            <h2>Real estate holdings</h2>
+            <div class="table-wrap">
+              <table><thead><tr><th>Property</th><th>Owned</th><th>Market value</th><th>Cost</th><th>Profit/Loss</th><th>Annual rent</th><th>Maintenance</th><th>Actions</th></tr></thead>
+              <tbody>${realEstateRows || "<tr><td colspan='8'>No real estate owned.</td></tr>"}</tbody></table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function holdingRowHtml(kind, id) {
+      const a = kind === "stock" ? companies.find(c => c.id === id) : indexFunds.find(f => f.id === id);
+      const h = getHolding(kind, id);
+      if (!a || !h.shares) return "";
+      const value = h.shares * a.currentPrice;
+      const cost = h.shares * h.avg;
+      const pl = value - cost;
+      const plPct = cost > 0 ? pl / cost : 0;
+      const div = value * a.dividendYield;
+      return `<tr>
+        <td><strong>${a.name}</strong><br><span class="small">${a.ticker} · ${kind === "stock" ? a.industry : "Index Fund"}</span></td>
+        <td>${formatShares(h.shares)}</td>
+        <td>${money(h.avg)}</td>
+        <td>${money(a.currentPrice)}</td>
+        <td>${money(value)}</td>
+        <td class="${pl >= 0 ? "positive" : "negative"}">${money(pl)}</td>
+        <td class="${pl >= 0 ? "positive" : "negative"}">${signedPct(plPct)}</td>
+        <td>${money(div)}</td>
+        <td class="actions"><button onclick="showDetail('${kind}','${id}')">Detail</button><button class="secondary" onclick="quickTrade('${kind}','${id}','sell')">Sell</button></td>
+      </tr>`;
+    }
+
+    function brokerPortfolioRowHtml(b) {
+      const h = player.brokerAccounts[b.id] || { value: 0, cost: 0 };
+      if (h.value <= 0) return "";
+      const pl = h.value - h.cost;
+      return `<tr>
+        <td><strong>${b.name}</strong><br><span class="small">${b.performance}</span></td>
+        <td>${b.style}</td>
+        <td>${money(h.value)}</td>
+        <td>${money(h.cost)}</td>
+        <td class="${pl >= 0 ? "positive" : "negative"}">${money(pl)} (${signedPct(h.cost > 0 ? pl / h.cost : 0)})</td>
+        <td>${pct(b.annualFee)}</td>
+        <td class="actions"><button onclick="setTab('brokers')">Manage</button></td>
+      </tr>`;
+    }
+
+    function cryptoHoldingRowHtml(id) {
+      const c = cryptos.find(x => x.id === id);
+      const h = player.cryptoHoldings[id];
+      if (!c || !h || h.units <= 0) return "";
+      const value = h.units * c.currentPrice;
+      const cost = h.units * h.avg;
+      const pl = value - cost;
+      return `<tr>
+        <td><strong>${c.name}</strong><br><span class="small">${c.symbol}</span></td>
+        <td>${formatShares(h.units)}</td>
+        <td>${money(h.avg)}</td>
+        <td>${money(c.currentPrice)}</td>
+        <td>${money(value)}</td>
+        <td class="${pl >= 0 ? "positive" : "negative"}">${money(pl)}</td>
+        <td class="${pl >= 0 ? "positive" : "negative"}">${signedPct(cost > 0 ? pl / cost : 0)}</td>
+        <td class="actions"><button onclick="setTab('crypto')">Trade</button></td>
+      </tr>`;
+    }
+
+    function realEstateHoldingRowHtml(id) {
+      const p = realEstateAssets.find(x => x.id === id);
+      const h = player.realEstateHoldings[id];
+      if (!p || !h || h.units <= 0) return "";
+      const value = h.units * p.currentValue;
+      const cost = h.units * h.avgCost;
+      const pl = value - cost;
+      return `<tr>
+        <td><strong>${p.name}</strong><br><span class="small">${p.type} · ${p.description}</span></td>
+        <td>${h.units}</td>
+        <td>${money(value)}</td>
+        <td>${money(cost)}</td>
+        <td class="${pl >= 0 ? "positive" : "negative"}">${money(pl)} (${signedPct(cost > 0 ? pl / cost : 0)})</td>
+        <td>${money(p.annualRent * h.units * p.occupancy)}</td>
+        <td>${money(p.maintenance * h.units)}</td>
+        <td class="actions"><button onclick="setTab('realestate')">Manage</button></td>
+      </tr>`;
+    }
+
+    function renderBank() {
+      const values = getPortfolioValues();
+      const rate = getInterestRate();
+      const maxLoan = getMaxLoan();
+      const available = Math.max(0, maxLoan - player.debt);
+      const debtRatio = values.totalAssets > 0 ? player.debt / values.totalAssets : (player.debt > 0 ? 999 : 0);
+      const warning = getBankruptcyRiskText();
+      document.getElementById("page").innerHTML = `
+        <div class="page-header">
+          <div>
+            <h1>Bank</h1>
+            <p>Borrow to invest, but debt gets more dangerous when your credit score falls or rates rise.</p>
+          </div>
+        </div>
+        <div class="grid">
+          <div class="card span-5">
+            <h2>Loan status</h2>
+            <div class="metric"><span>Current debt</span><strong class="${player.debt > 0 ? "negative" : ""}">${money(player.debt)}</strong></div>
+            <div class="metric"><span>Current interest rate</span><strong>${pct(rate)}</strong></div>
+            <div class="metric"><span>Credit score</span><strong>${Math.round(player.creditScore)}/100</strong></div>
+            <div class="metric"><span>Maximum available loan</span><strong>${money(maxLoan)}</strong></div>
+            <div class="metric"><span>Remaining borrow capacity</span><strong>${money(available)}</strong></div>
+            <div class="metric"><span>Debt to assets</span><strong>${debtRatio > 20 ? "Extreme" : pct(debtRatio)}</strong></div>
+            <div class="${warning.level === "danger" ? "danger-box" : "warning-box"}">${warning.text}</div>
+          </div>
+          <div class="card span-4">
+            <h2>Borrow money</h2>
+            <p class="muted">Your first practical loan limit is RU$100,000. Higher credit and net worth unlock more lending.</p>
+            <input id="borrowAmount" type="number" min="0" step="1000" placeholder="Amount to borrow">
+            <button class="green" style="width:100%;margin-top:10px" onclick="borrowMoney()">Borrow</button>
+          </div>
+          <div class="card span-3">
+            <h2>Repay debt</h2>
+            <p class="muted">Repayment improves credit score and lowers bankruptcy risk.</p>
+            <input id="repayAmount" type="number" min="0" step="1000" placeholder="Amount to repay">
+            <button class="secondary" style="width:100%;margin-top:10px" onclick="repayDebt()">Repay</button>
+          </div>
+          <div class="card span-12">
+            <h2>Interest rate explanation</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Credit score</th><th>Base annual rate</th><th>Bank behavior</th></tr></thead>
+                <tbody>
+                  <tr><td>90-100</td><td>3%</td><td>Banks lend more easily.</td></tr>
+                  <tr><td>75-89</td><td>5%</td><td>Good loan access and moderate interest.</td></tr>
+                  <tr><td>60-74</td><td>8%</td><td>Your starting bracket.</td></tr>
+                  <tr><td>40-59</td><td>12%</td><td>Debt becomes expensive.</td></tr>
+                  <tr><td>20-39</td><td>18%</td><td>Loan capacity shrinks and bankruptcy risk rises.</td></tr>
+                  <tr><td>0-19</td><td>25%</td><td>Banks barely lend and may force failure if debt is out of control.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBrokers() {
+      const rows = brokers.map(function(b) {
+        const h = player.brokerAccounts[b.id] || { value: 0, cost: 0 };
+        const pl = h.value - h.cost;
+        return `<tr>
+          <td><strong>${b.name}</strong><br><span class="small">${b.description}</span></td>
+          <td>${b.style}<br><span class="small">Strengths: ${b.strengths}<br>Weaknesses: ${b.weaknesses}</span></td>
+          <td>${riskPill(b.riskLevel)}</td>
+          <td>${pct(b.annualFee)}</td>
+          <td>${money(b.minCapital)}</td>
+          <td>${pct(b.expectedReturn)} target<br><span class="small">Trust ${b.trustRating}/100</span></td>
+          <td>${money(h.value)}<br><span class="${pl >= 0 ? "positive" : "negative"}">${money(pl)}</span></td>
+          <td class="actions">
+            <input id="broker-${b.id}" type="number" min="0" step="1000" placeholder="RU$ amount" style="min-width:130px">
+            <button class="green" onclick="depositBroker('${b.id}')">Deposit</button>
+            <button class="secondary" onclick="withdrawBroker('${b.id}')">Withdraw</button>
+          </td>
+        </tr>`;
+      }).join("");
+      document.getElementById("page").innerHTML = `
+        <div class="page-header">
+          <div><h1>Brokers</h1><p>Choose self-directed investing or delegate some cash to fictional brokers that charge fees and move with markets.</p></div>
+        </div>
+        <div class="card span-12">
+          <div class="table-wrap">
+            <table><thead><tr><th>Broker</th><th>Management style</th><th>Risk</th><th>Annual fee</th><th>Minimum</th><th>Expected return style</th><th>Your account</th><th>Actions</th></tr></thead><tbody>${rows}</tbody></table>
+          </div>
+        </div>
+        <div class="grid" style="margin-top:14px">
+          ${brokers.map(b => `<div class="card span-6"><h2>${b.name} performance</h2><canvas id="brokerChart-${b.id}" width="700" height="230"></canvas></div>`).join("")}
+        </div>
+      `;
+      brokers.forEach(function(b) {
+        const h = player.brokerAccounts[b.id] || { history: [] };
+        const history = (h.history && h.history.length ? h.history : [{ monthIndex: player.monthIndex, value: h.value || 0 }]).map(p => ({ label: dateFromMonth(p.monthIndex), value: p.value }));
+        drawLineChart("brokerChart-" + b.id, history.length > 1 ? history : history.concat([{ label: formatDate(), value: h.value || 0 }]), { color: "#0f766e", fill: "rgba(15,118,110,0.12)", money: true });
+      });
+    }
+
+    function renderAdvice() {
+      const activeNames = subscriptionPlans.filter(p => player.subscriptions[p.id]).map(p => p.name).join(", ") || "None";
+      document.getElementById("page").innerHTML = `
+        <div class="page-header">
+          <div><h1>Subscriptions / Advice</h1><p>Paid advice gives hints, not guarantees. Expensive advice can still be wrong in high-risk markets.</p></div>
+        </div>
+        <div class="grid">
+          ${subscriptionPlans.map(plan => `<div class="card span-4">
+            <h2>${plan.name}</h2>
+            <p>${plan.description}</p>
+            <div class="metric"><span>Annual cost</span><strong>${money(plan.cost)}</strong></div>
+            <div class="metric"><span>Signal quality</span><strong>${Math.round(plan.quality * 100)}/100</strong></div>
+            <div class="metric"><span>Strengths</span><strong>${plan.strengths}</strong></div>
+            <div class="metric"><span>Weaknesses</span><strong>${plan.weaknesses}</strong></div>
+            <button class="${player.subscriptions[plan.id] ? "danger" : "green"}" style="width:100%" onclick="toggleSubscription('${plan.id}')">${player.subscriptions[plan.id] ? "Cancel" : "Subscribe"}</button>
+          </div>`).join("")}
+          <div class="card span-12">
+            <h2>Active subscriptions: ${activeNames}</h2>
+            <button class="secondary" onclick="generateAdvice(true)">Generate advice now</button>
+            <div class="news-feed" style="margin-top:12px">${newsLog.filter(n => n.category === "Investment Advice").slice(0, 18).map(newsHtml).join("") || "<p class='muted'>Subscribe to receive advice messages.</p>"}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderInsurance() {
+      const values = getPortfolioValues();
+      document.getElementById("page").innerHTML = `
+        <div class="page-header">
+          <div><h1>Insurance</h1><p>Insurance reduces covered damage during crises, but premiums can drag down long-term returns.</p></div>
+        </div>
+        <div class="grid">
+          ${insuranceProducts.map(product => {
+            const active = !!player.insurance[product.id];
+            const premium = insurancePremium(product, values);
+            const claims = player.insuranceClaims[product.id] || 0;
+            return `<div class="card span-6">
+              <h2>${product.name}</h2>
+              <p>${product.protects}</p>
+              <div class="metric"><span>Annual cost now</span><strong>${money(premium)}</strong></div>
+              <div class="metric"><span>Coverage level</span><strong>${pct(product.coverage)}</strong></div>
+              <div class="metric"><span>Status</span><strong>${active ? "Active" : "Inactive"}</strong></div>
+              <div class="metric"><span>Recent claims/protections used</span><strong>${money(claims)}</strong></div>
+              <button class="${active ? "danger" : "green"}" onclick="toggleInsurance('${product.id}')">${active ? "Cancel" : "Buy"}</button>
+            </div>`;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    function renderCrypto() {
+      const rows = cryptos.map(function(c) {
+        const h = player.cryptoHoldings[c.id] || { units: 0, avg: 0 };
+        const value = h.units * c.currentPrice;
+        const cost = h.units * h.avg;
+        const pl = value - cost;
+        return `<tr>
+          <td><strong>${c.name}</strong><br><span class="small">${c.symbol} · ${c.description}</span></td>
+          <td>${money(c.currentPrice)}</td>
+          <td class="${percentChange(c) >= 0 ? "positive" : "negative"}">${signedPct(percentChange(c))}</td>
+          <td>${riskPill(c.riskLevel)}</td>
+          <td>${c.volatility}/16</td>
+          <td>${formatShares(h.units)}<br><span class="${pl >= 0 ? "positive" : "negative"}">${money(pl)}</span></td>
+          <td class="actions">
+            <input id="crypto-${c.id}" type="number" min="0" step="0.001" placeholder="Units" style="min-width:110px">
+            <button class="green" onclick="tradeCrypto('${c.id}','buy')">Buy</button>
+            <button class="secondary" onclick="tradeCrypto('${c.id}','sell')">Sell</button>
+          </td>
+        </tr>`;
+      }).join("");
+      document.getElementById("page").innerHTML = `
+        <div class="page-header">
+          <div><h1>Crypto</h1><p>Crypto trades continuously in game time, moves fast, and is affected by sentiment, regulation, hacks, and speculation.</p></div>
+        </div>
+        <div class="card"><div class="table-wrap"><table><thead><tr><th>Asset</th><th>Price</th><th>Recent change</th><th>Risk</th><th>Volatility</th><th>Holdings / P/L</th><th>Actions</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+        <div class="grid" style="margin-top:14px">
+          ${cryptos.map(c => `<div class="card span-6"><h2>${c.symbol} chart</h2><canvas id="cryptoChart-${c.id}" width="700" height="230"></canvas><p class="small">${escapeHtml(c.recentNews)}</p></div>`).join("")}
+          <div class="card span-12"><h2>Active crypto events</h2>${activeCryptoEvents.length ? activeCryptoEvents.map(e => `<div class="event-card neutral-event"><h3>${e.name}</h3><p>${e.summary}</p><p>Remaining: ${Math.max(0, (e.endMonth - player.monthIndex) / 12).toFixed(1)} years</p></div>`).join("") : "<p class='muted'>No active crypto-specific events.</p>"}</div>
+        </div>
+      `;
+      cryptos.forEach(c => drawLineChart("cryptoChart-" + c.id, c.history.slice(-60).map(h => ({ label: dateFromMonth(h.monthIndex), value: h.price })), { color: "#d7263d", fill: "rgba(215,38,61,0.14)", money: true, latestCircle: true }));
+    }
+
+    function renderRealEstate() {
+      const rows = realEstateAssets.map(function(p) {
+        const h = player.realEstateHoldings[p.id] || { units: 0, avgCost: 0 };
+        const value = h.units * p.currentValue;
+        const cost = h.units * h.avgCost;
+        const pl = value - cost;
+        return `<tr>
+          <td><strong>${p.name}</strong><br><span class="small">${p.type} · ${p.description}</span></td>
+          <td>${money(p.currentValue)}<br><span class="${propertyChange(p) >= 0 ? "positive" : "negative"}">${signedPct(propertyChange(p))}</span></td>
+          <td>${money(p.annualRent)} / yr</td>
+          <td>${money(p.maintenance)} / yr</td>
+          <td>${Math.round(p.occupancy * 100)}%</td>
+          <td>${riskPill(p.riskLevel)}</td>
+          <td>${h.units}<br><span class="${pl >= 0 ? "positive" : "negative"}">${money(pl)}</span></td>
+          <td class="actions">
+            <input id="property-${p.id}" type="number" min="1" step="1" placeholder="Units" style="min-width:90px">
+            <button class="green" onclick="buyProperty('${p.id}')">Buy</button>
+            <button class="secondary" onclick="sellProperty('${p.id}')">Sell</button>
+          </td>
+        </tr>`;
+      }).join("");
+      document.getElementById("page").innerHTML = `
+        <div class="page-header">
+          <div><h1>Real Estate</h1><p>Buy properties, collect rent, pay maintenance, and manage exposure to rates, recessions, tourism, and logistics cycles.</p></div>
+        </div>
+        <div class="card"><div class="table-wrap"><table><thead><tr><th>Property</th><th>Market value</th><th>Rent</th><th>Maintenance</th><th>Occupancy</th><th>Risk</th><th>Owned / P/L</th><th>Actions</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+        <div class="grid" style="margin-top:14px">
+          ${realEstateAssets.map(p => `<div class="card span-6"><h2>${p.name}</h2><canvas id="propertyChart-${p.id}" width="700" height="230"></canvas><p class="small">Location quality ${p.location}/100 · Condition ${Math.round(p.condition)}/100</p></div>`).join("")}
+        </div>
+      `;
+      realEstateAssets.forEach(p => drawLineChart("propertyChart-" + p.id, p.history.slice(-60).map(h => ({ label: dateFromMonth(h.monthIndex), value: h.price })), { color: "#0f766e", fill: "rgba(15,118,110,0.12)", money: true, latestCircle: true }));
+    }
+
+    function renderRivals() {
+      updateRivalRanks();
+      const leaderboard = getLeaderboard();
+      const rows = leaderboard.map(function(entry, i) {
+        return `<tr>
+          <td>${i + 1}</td>
+          <td><strong>${entry.name}</strong><br><span class="small">${entry.style || "Player"}</span></td>
+          <td>${money(entry.netWorth)}</td>
+          <td class="${entry.return1y >= 0 ? "positive" : "negative"}">${signedPct(entry.return1y || 0)}</td>
+          <td>${entry.risk}/10</td>
+          <td>${entry.main || "Your current portfolio"}</td>
+        </tr>`;
+      }).join("");
+      const rivalCards = rivals.map(function(r) {
+        return `<div class="card span-6">
+          <h2>${r.name}</h2>
+          <p>${r.personality}</p>
+          <div class="metric"><span>Style</span><strong>${r.style}</strong></div>
+          <div class="metric"><span>Current net worth</span><strong class="${r.bankrupt ? "negative" : ""}">${r.bankrupt ? "Bankrupt" : money(r.currentNetWorth)}</strong></div>
+          <div class="metric"><span>Cash / Debt</span><strong>${money(r.cash)} / ${money(r.debt)}</strong></div>
+          <div class="metric"><span>Main investments</span><strong>${r.mainInvestments}</strong></div>
+          <div class="metric"><span>Strengths</span><strong>${r.strengths}</strong></div>
+          <div class="metric"><span>Weaknesses</span><strong>${r.weaknesses}</strong></div>
+          <canvas id="rivalChart-${r.id}" width="700" height="220"></canvas>
+        </div>`;
+      }).join("");
+      document.getElementById("page").innerHTML = `
+        <div class="page-header">
+          <div><h1>Rivals</h1><p>AI investors compete with you, respond to the same events, and can overtake or go bankrupt.</p></div>
+        </div>
+        <div class="card span-12">
+          <h2>Leaderboard</h2>
+          <div class="table-wrap"><table><thead><tr><th>Rank</th><th>Investor</th><th>Net worth</th><th>1-year return</th><th>Risk</th><th>Main investments</th></tr></thead><tbody>${rows}</tbody></table></div>
+        </div>
+        <div class="grid" style="margin-top:14px">${rivalCards}</div>
+      `;
+      rivals.forEach(r => drawLineChart("rivalChart-" + r.id, r.history.slice(-60).map(h => ({ label: dateFromMonth(h.monthIndex), value: h.value })), { color: "#7c3aed", fill: "rgba(124,58,237,0.12)", money: true }));
+    }
+
+    function renderNews() {
+      document.getElementById("page").innerHTML = `
+        <div class="page-header">
+          <div>
+            <h1>News / Events</h1>
+            <p>World events happen once every 2 in-game years and can overlap. Severity controls duration and impact.</p>
+          </div>
+        </div>
+        <div class="grid">
+          <div class="card span-6">
+            <h2>Active world events</h2>
+            <div class="events-list">${activeEvents.length ? activeEvents.map(eventHtml).join("") : "<p class='muted'>No active world events.</p>"}</div>
+          </div>
+          <div class="card span-6">
+            <h2>Event log</h2>
+            <div class="news-feed">${eventLog.length ? eventLog.map(logEventHtml).join("") : "<p class='muted'>No past events yet.</p>"}</div>
+          </div>
+          <div class="card span-6">
+            <h2>Rumors & Predictions</h2>
+            <div class="news-feed">${activeRumors.length ? activeRumors.map(rumorHtml).join("") : "<p class='muted'>No active rumors.</p>"}</div>
+          </div>
+          <div class="card span-6">
+            <h2>Rumor log</h2>
+            <div class="news-feed">${rumorLog.length ? rumorLog.slice(0, 20).map(rumorLogHtml).join("") : "<p class='muted'>No confirmed or denied rumors yet.</p>"}</div>
+          </div>
+          <div class="card span-12">
+            <h2>Market news</h2>
+            <div class="news-feed">${newsLog.map(newsHtml).join("")}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRankings() {
+      const bestInvestments = getPlayerBestInvestments();
+      const rankCards = [
+        ["Top gainers", rankAssets(a => percentChange(a), true)],
+        ["Top losers", rankAssets(a => percentChange(a), false)],
+        ["1-year return ranking", rankAssets(a => returnOverMonths(a, 12), true)],
+        ["5-year return ranking", rankAssets(a => returnOverMonths(a, 60), true)],
+        ["Dividend ranking", rankAssets(a => a.dividendYield || 0, true)],
+        ["High-risk stock ranking", companies.slice().sort((a,b) => b.riskLevel - a.riskLevel).slice(0, 8).map(a => [a, a.riskLevel + "/10"])],
+        ["Stable stock ranking", companies.slice().sort((a,b) => a.riskLevel - b.riskLevel || b.financialHealth - a.financialHealth).slice(0, 8).map(a => [a, a.riskLevel + "/10"])],
+        ["Real estate value movers", realEstateAssets.slice().sort((a,b) => propertyChange(b) - propertyChange(a)).slice(0, 8).map(a => [a, signedPct(propertyChange(a))])],
+        ["Rival leaderboard", getLeaderboard().slice(0, 8).map(a => [{ name: a.name, ticker: a.isPlayer ? "Player" : "Rival" }, money(a.netWorth)])],
+        ["Player's best investments", bestInvestments]
+      ];
+      document.getElementById("page").innerHTML = `
+        <div class="page-header">
+          <div>
+            <h1>Rankings</h1>
+            <p>Use rankings to spot momentum, income, risk, stability, and your own winners.</p>
+          </div>
+        </div>
+        <div class="rank-grid">${rankCards.map(rankCardHtml).join("")}</div>
+      `;
+    }
+
+    function rankCardHtml(card) {
+      const rows = card[1].map(function(item, i) {
+        const asset = item[0], value = item[1];
+        return `<div class="metric"><span>${i + 1}. ${asset.name} <span class="small">${asset.ticker || asset.symbol || asset.style || ""}</span></span><strong>${typeof value === "number" ? signedPct(value) : value}</strong></div>`;
+      }).join("");
+      return `<div class="card"><h2>${card[0]}</h2>${rows || "<p class='muted'>No data yet.</p>"}</div>`;
+    }
+
+    function renderTutorialPage() {
+      document.getElementById("page").innerHTML = `
+        <div class="page-header">
+          <div>
+            <h1>Tutorial</h1>
+            <p>Build wealth by surviving long enough for good investments to compound.</p>
+          </div>
+        </div>
+        <div class="grid">
+          <div class="card span-6">
+            <h2>Core rules</h2>
+            <div class="metric"><span>Game time</span><strong>1 real minute = 1 in-game year</strong></div>
+            <div class="metric"><span>Goal</span><strong>RU$1,000,000,000 net worth</strong></div>
+            <div class="metric"><span>Starting cash</span><strong>RU$0</strong></div>
+            <div class="metric"><span>Starting credit score</span><strong>60/100</strong></div>
+            <div class="metric"><span>First loan capacity</span><strong>RU$100,000</strong></div>
+          </div>
+          <div class="card span-6">
+            <h2>Risk lessons</h2>
+            <p>Borrowing gives you a starting engine, but interest compounds once per in-game year. Stocks can grow faster than debt, yet concentrated high-risk positions can destroy credit during severe events.</p>
+            <p>Index funds are less volatile than single stocks and pay some dividends, but they are intentionally balanced so they do not make you rich too quickly.</p>
+            <p>Multiple world events can overlap. A pandemic plus a technology boom can hurt aviation and tourism while helping medical technology, gaming, AI, or semiconductors.</p>
+          </div>
+          <div class="card span-12">
+            <h2>Annual reports</h2>
+            <div class="news-feed">${annualReports.length ? annualReports.slice(0, 10).map(reportHtml).join("") : "<p class='muted'>Annual reports appear after each in-game year.</p>"}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function gameLoop() {
+      const now = Date.now();
+      const elapsedSeconds = (now - lastRealTime) / 1000;
+      lastRealTime = now;
+      if (!player.paused && !player.bankrupt) {
+        accumulatedMonthProgress += elapsedSeconds * MONTHS_PER_REAL_SECOND * player.speed;
+        while (accumulatedMonthProgress >= 1) {
+          accumulatedMonthProgress -= 1;
+          advanceMonth();
+        }
+      }
+      if (currentTab === "market" && selectedAsset) {
+        renderDetail(selectedAsset.kind, selectedAsset.id);
+      } else {
+        renderTopbar();
+        renderSpeedControls();
+      }
+      renderEndScreens();
+    }
+
+    function advanceMonth() {
+      const previousYear = currentYear();
+      player.monthIndex++;
+      tickWorldEvents();
+      tickCryptoEvents();
+      tickRumors();
+      if (player.monthIndex > 0 && player.monthIndex % 24 === 0) triggerWorldEvent();
+      if (player.monthIndex > 0 && player.monthIndex % 9 === 0) triggerCryptoEvent();
+      if (player.monthIndex > 0 && player.monthIndex % 5 === 0) maybeCreateRumor();
+      updatePrices();
+      applyMonthlyInsuranceProtections();
+      processRealEstateIncome();
+      chargeMonthlySubscriptions();
+      if (player.monthIndex % 3 === 0) generateAdvice(false);
+      maybeCompanyNews();
+      updateRivals();
+      updateCreditScoreMonthly();
+      recordAssetHistory();
+      const newYear = currentYear();
+      if (newYear !== previousYear) processYearEnd(previousYear);
+      checkEndStates();
+      if (["dashboard", "portfolio", "bank", "brokers", "advice", "insurance", "crypto", "realestate", "rivals", "news", "rankings"].includes(currentTab)) renderPage();
+      autosaveQuietly();
+    }
+
+    function updatePrices() {
+      companies.forEach(function(c) {
+        c.lastPrice = c.currentPrice;
+        const effects = combinedEffectsForIndustry(c.industry);
+        const base = c.growthPotential / 12;
+        const popularityEffect = (c.popularity - 50) / 10000;
+        const weakPenalty = c.financialHealth < 40 && effects.market < 0 ? -0.012 * (40 - c.financialHealth) / 20 : 0;
+        const dividendStability = -c.dividendYield / 24;
+        const riskVol = c.riskLevel / 150 + Math.max(0, effects.volatility);
+        const riskDrag = c.riskLevel >= 8 && effects.market < 0 ? -0.01 * c.riskLevel / 10 : 0;
+        const randomMove = rand(-riskVol, riskVol);
+        const eventMove = (effects.market + effects.industry) / 6;
+        const rumorMove = combinedRumorEffectFor("industry", c.industry);
+        const newsMove = c.newsImpact || 0;
+        const change = base + eventMove + rumorMove + popularityEffect + randomMove + dividendStability + weakPenalty + riskDrag + newsMove;
+        c.currentPrice = roundMoney(Math.max(0.25, c.currentPrice * (1 + clamp(change, -0.55, 0.65))));
+        c.newsImpact *= 0.35;
+        c.history.push({ monthIndex: player.monthIndex, price: c.currentPrice });
+        if (c.history.length > 180) c.history.shift();
+      });
+
+      indexFunds.forEach(function(f) {
+        f.lastPrice = f.currentPrice;
+        let industryEffect = 0;
+        f.mainIndustries.forEach(ind => industryEffect += combinedEffectsForIndustry(ind).industry);
+        industryEffect = industryEffect / f.mainIndustries.length;
+        const effects = combinedEffectsForIndustry(f.mainIndustries[0]);
+        const base = f.averageGrowthRate / 12;
+        const randomMove = rand(-f.riskLevel / 260, f.riskLevel / 260) + Math.max(0, effects.volatility) * 0.28 * rand(-1, 1);
+        const eventMove = (effects.market * 0.65 + industryEffect * 0.55) / 6;
+        const rumorMove = f.mainIndustries.reduce((sum, ind) => sum + combinedRumorEffectFor("industry", ind), 0) / Math.max(1, f.mainIndustries.length);
+        const dividendDrag = f.dividendYield / 30;
+        const change = base + eventMove + rumorMove + randomMove - dividendDrag;
+        f.currentPrice = roundMoney(Math.max(1, f.currentPrice * (1 + clamp(change, -0.28, 0.34))));
+        f.history.push({ monthIndex: player.monthIndex, price: f.currentPrice });
+        if (f.history.length > 180) f.history.shift();
+      });
+
+      updateBrokerAccounts();
+      updateCryptoPrices();
+      updateRealEstateValues();
+    }
+
+    function updateBrokerAccounts() {
+      brokers.forEach(function(b) {
+        const h = player.brokerAccounts[b.id];
+        if (!h || h.value <= 0) return;
+        let industryEffect = 0;
+        b.industries.forEach(ind => industryEffect += combinedEffectsForIndustry(ind).industry);
+        industryEffect = industryEffect / b.industries.length;
+        const broad = combinedEffectsForIndustry(b.industries[0]);
+        const cryptoEffect = combinedCryptoEffect();
+        const crisisPenalty = activeEvents.some(e => e.type === "negative" && e.severity >= 4) ? -0.018 * b.riskLevel / 5 : 0;
+        const monthlyFee = b.annualFee / 12;
+        const rumorEffect = b.industries.reduce((sum, ind) => sum + combinedRumorEffectFor("industry", ind), 0) / Math.max(1, b.industries.length) + combinedRumorEffectFor("crypto", "Crypto") * b.cryptoWeight;
+        const change = b.expectedReturn / 12 + (broad.market * 0.55 + industryEffect * 0.55) / 6 + rumorEffect + cryptoEffect.effect * b.cryptoWeight / 4 + rand(-b.riskLevel / 170, b.riskLevel / 170) + crisisPenalty - monthlyFee;
+        const oldValue = h.value;
+        h.value = Math.max(0, h.value * (1 + clamp(change, -0.45, 0.5)));
+        h.lastReturn = oldValue > 0 ? (h.value - oldValue) / oldValue : 0;
+        h.history = h.history || [];
+        h.history.push({ monthIndex: player.monthIndex, value: h.value });
+        if (h.history.length > 180) h.history.shift();
+        b.currentValue = h.value;
+        b.lastReturn = h.lastReturn;
+      });
+    }
+
+    function updateCryptoPrices() {
+      const cryptoEffect = combinedCryptoEffect();
+      cryptos.forEach(function(c) {
+        c.lastPrice = c.currentPrice;
+        const worldFear = activeEvents.reduce((sum, e) => sum + (e.type === "negative" ? e.severity * 0.006 : e.type === "positive" ? e.severity * 0.004 : 0), 0);
+        const regulationDrag = activeEvents.some(e => e.name.includes("Regulation") || e.name.includes("AI Regulation")) ? -0.018 : 0;
+        const popularity = (c.popularity - 50) / 4200;
+        const eventTarget = cryptoEffect.targets[c.symbol] || 0;
+        const randomMove = rand(-c.volatility / 55, c.volatility / 55);
+        const change = 0.006 + popularity + randomMove + combinedRumorEffectFor("crypto", "Crypto") + cryptoEffect.effect / 4 + eventTarget / 3 + worldFear + regulationDrag;
+        c.currentPrice = roundMoney(Math.max(0.0001, c.currentPrice * (1 + clamp(change, -0.72, 0.95))));
+        c.recentNews = cryptoEffect.name ? cryptoEffect.name + ": " + cryptoEffect.summary : c.sentiment;
+        c.history.push({ monthIndex: player.monthIndex, price: c.currentPrice });
+        if (c.history.length > 180) c.history.shift();
+      });
+    }
+
+    function updateRealEstateValues() {
+      realEstateAssets.forEach(function(p) {
+        p.lastValue = p.currentValue;
+        const effects = combinedRealEstateEffect(p);
+        const rumor = combinedRumorEffectFor("realestate", "Real Estate");
+        const conditionDrag = (100 - (p.condition || 100)) / 1000;
+        const randomMove = rand(-p.riskLevel / 310, p.riskLevel / 310);
+        const change = p.growth / 12 + effects.value / 6 + rumor / 4 + randomMove - conditionDrag;
+        p.currentValue = Math.max(1000, p.currentValue * (1 + clamp(change, -0.24, 0.28)));
+        if (player.realEstateHoldings[p.id]) player.yearRealEstateValueChange += (p.currentValue - p.lastValue) * player.realEstateHoldings[p.id].units;
+        p.occupancy = clamp(p.occupancy + effects.occupancy / 10 + rand(-0.01, 0.01), 0.42, 0.99);
+        p.history.push({ monthIndex: player.monthIndex, price: roundMoney(p.currentValue) });
+        if (p.history.length > 180) p.history.shift();
+      });
+    }
+
+    function combinedRealEstateEffect(p) {
+      const result = { value: 0, occupancy: 0 };
+      activeEvents.forEach(function(e) {
+        const m = e.severity / 3;
+        if (e.name === "Economic Growth Period") { result.value += 0.055 * m; result.occupancy += 0.03 * m; }
+        if (e.name === "Interest Rate Cuts") { result.value += 0.07 * m; result.occupancy += 0.01 * m; }
+        if (e.name === "Sharp Interest Rate Increase") { result.value -= 0.095 * m; result.occupancy -= 0.015 * m; }
+        if (e.name === "Global Economic Recession" || e.name === "Political Recession" || e.name === "Real Estate Market Crash") { result.value -= 0.08 * m; result.occupancy -= 0.04 * m; }
+        if (e.name === "Pandemic Outbreak") {
+          if (p.tags.includes("tourism")) { result.value -= 0.18 * m; result.occupancy -= 0.12 * m; }
+          if (p.tags.includes("commercial")) { result.value -= 0.08 * m; result.occupancy -= 0.05 * m; }
+          if (p.tags.includes("logistics")) result.value += 0.035 * m;
+          if (p.tags.includes("stable") || p.tags.includes("agriculture")) result.value += 0.01 * m;
+        }
+        if (e.name === "Tourism Recovery" && p.tags.includes("tourism")) { result.value += 0.15 * m; result.occupancy += 0.08 * m; }
+        if (e.name === "Food Price Surge" && p.tags.includes("agriculture")) { result.value += 0.12 * m; result.occupancy += 0.02 * m; }
+        if ((e.name === "Global AI Boom" || e.name === "Technology Investment Boom") && p.tags.includes("tech")) { result.value += 0.11 * m; result.occupancy += 0.03 * m; }
+        if (e.name === "Technology Stock Bubble Crash" && p.tags.includes("tech")) { result.value -= 0.13 * m; result.occupancy -= 0.05 * m; }
+      });
+      return result;
+    }
+
+    function combinedEffectsForIndustry(industry) {
+      const result = { market: 0, industry: 0, volatility: 0, credit: 0, rateBump: 0 };
+      activeEvents.forEach(function(e) {
+        const multiplier = e.severity / 3;
+        result.market += e.market * multiplier;
+        result.industry += (e.industries[industry] || 0) * multiplier;
+        result.volatility += e.volatility * multiplier;
+        result.credit += e.credit * multiplier;
+        result.rateBump += e.rateBump * multiplier;
+      });
+      return result;
+    }
+
+    function triggerWorldEvent() {
+      const def = worldEventDefinitions[Math.floor(Math.random() * worldEventDefinitions.length)];
+      const severity = Math.ceil(rand(1, 5));
+      const durationMonths = severity * 6;
+      const event = {
+        id: "E" + Date.now() + Math.floor(Math.random() * 9999),
+        name: def.name,
+        type: def.type,
+        severity,
+        startMonth: player.monthIndex,
+        endMonth: player.monthIndex + durationMonths,
+        durationMonths,
+        market: def.market,
+        volatility: def.volatility,
+        industries: def.industries,
+        summary: def.summary,
+        credit: def.credit,
+        rateBump: def.rateBump
+      };
+      activeEvents.push(event);
+      player.annualEvents.push(event.name + " " + stars(severity));
+      addNews(event.name + " " + stars(severity), def.summary + " Affected industries: " + Object.keys(def.industries).join(", ") + ".", "World Event");
+    }
+
+    function triggerCryptoEvent() {
+      const def = cryptoEventDefinitions[Math.floor(Math.random() * cryptoEventDefinitions.length)];
+      const durationMonths = Math.ceil(rand(4, 14));
+      const event = Object.assign({}, def, {
+        id: "CE" + Date.now() + Math.floor(Math.random() * 9999),
+        startMonth: player.monthIndex,
+        endMonth: player.monthIndex + durationMonths
+      });
+      activeCryptoEvents.push(event);
+      addNews(event.name, event.summary + " Affected assets: " + (Object.keys(event.targets).join(", ") || "Broad crypto market") + ".", "Crypto News");
+    }
+
+    function tickCryptoEvents() {
+      activeCryptoEvents = activeCryptoEvents.filter(function(e) {
+        if (player.monthIndex >= e.endMonth) {
+          addNews(e.name + " ended", e.summary, "Crypto News");
+          return false;
+        }
+        return true;
+      });
+    }
+
+    function combinedCryptoEffect() {
+      const result = { effect: 0, volatility: 0, targets: {}, name: "", summary: "" };
+      activeCryptoEvents.forEach(function(e) {
+        result.effect += e.effect;
+        result.volatility += e.volatility;
+        Object.keys(e.targets).forEach(k => result.targets[k] = (result.targets[k] || 0) + e.targets[k]);
+        result.name = e.name;
+        result.summary = e.summary;
+      });
+      activeEvents.forEach(function(e) {
+        if (e.name === "War Outbreak" || e.name === "Pandemic Outbreak") result.volatility += 0.05;
+        if (e.name === "Banking Crisis") result.effect += rand(-0.04, 0.06);
+        if (e.name === "Economic Growth Period") result.effect += 0.035;
+        if (e.name === "Sharp Interest Rate Increase" || e.name === "Technology Stock Bubble Crash") result.effect -= 0.055;
+      });
+      return result;
+    }
+
+    function maybeCreateRumor() {
+      if (activeRumors.length >= 4 || Math.random() > 0.42) return;
+      const t = rumorTemplates[Math.floor(Math.random() * rumorTemplates.length)];
+      const reliabilityBoost = t.reliability === "High" ? 0.08 : t.reliability === "Low" ? -0.08 : 0;
+      const rumor = Object.assign({}, t, {
+        id: "RM" + Date.now() + Math.floor(Math.random() * 9999),
+        startMonth: player.monthIndex,
+        confirmMonth: player.monthIndex + t.months,
+        accuracy: clamp(t.accuracy + reliabilityBoost + rand(-0.08, 0.08), 0.25, 0.88),
+        status: "Active"
+      });
+      activeRumors.push(rumor);
+      player.annualRumors.push(rumor.title);
+      addNews("Rumor: " + rumor.title, rumor.description + " Accuracy estimate: " + Math.round(rumor.accuracy * 100) + "%. Confirmation in " + rumor.months + " months.", "Rumor");
+    }
+
+    function tickRumors() {
+      const remaining = [];
+      activeRumors.forEach(function(r) {
+        if (player.monthIndex < r.confirmMonth) {
+          remaining.push(r);
+          return;
+        }
+        resolveRumor(r);
+      });
+      activeRumors = remaining;
+    }
+
+    function resolveRumor(r) {
+      const roll = Math.random();
+      let status = "Denied";
+      let strength = 0;
+      if (roll < r.accuracy * 0.75) { status = "Confirmed"; strength = r.effect; }
+      else if (roll < r.accuracy) { status = "Partially true"; strength = r.effect * 0.45; }
+      else { strength = -r.effect * 0.25; }
+      applyRumorMarketImpact(r, strength);
+      const resultText = status === "Confirmed" ? r.resultTrue : status === "Partially true" ? "The rumor was partly correct, but the effect was weaker than expected." : r.resultFalse;
+      const log = Object.assign({}, r, {
+        status,
+        resultText,
+        marketEffect: signedPct(strength),
+        endMonth: player.monthIndex
+      });
+      rumorLog.unshift(log);
+      addNews("Rumor " + status.toLowerCase() + ": " + r.title, resultText + " Market effect: " + signedPct(strength) + ".", "Rumor Result");
+    }
+
+    function applyRumorMarketImpact(r, strength) {
+      if (r.targetType === "industry") {
+        companies.forEach(function(c) {
+          if (c.industry === r.target || c.industry === r.secondary) c.newsImpact += strength * (c.industry === r.secondary ? -0.65 : 1);
+        });
+        indexFunds.forEach(function(f) {
+          if (f.mainIndustries.includes(r.target) || f.mainIndustries.includes(r.secondary)) f.currentPrice = Math.max(1, f.currentPrice * (1 + strength * 0.35));
+        });
+      }
+      if (r.targetType === "crypto") {
+        cryptos.forEach(function(c) { c.currentPrice = Math.max(0.0001, c.currentPrice * (1 + strength * (c.riskLevel / 8))); });
+      }
+      if (r.targetType === "realestate") {
+        realEstateAssets.forEach(function(p) { p.currentValue = Math.max(1000, p.currentValue * (1 + strength * 0.7)); });
+      }
+      brokers.forEach(function(b) {
+        const h = player.brokerAccounts[b.id];
+        if (h && h.value > 0 && (b.industries.includes(r.target) || r.targetType === "crypto" && b.cryptoWeight > 0 || r.targetType === "realestate")) {
+          h.value = Math.max(0, h.value * (1 + strength * (0.2 + b.riskLevel / 20)));
+        }
+      });
+    }
+
+    function combinedRumorEffectFor(type, target) {
+      let total = 0;
+      activeRumors.forEach(function(r) {
+        if ((type === "industry" && (r.target === target || r.secondary === target)) || (type === "crypto" && r.targetType === "crypto") || (type === "realestate" && r.targetType === "realestate")) {
+          total += r.effect * r.accuracy * 0.12;
+        }
+      });
+      return total;
+    }
+
+    function tickWorldEvents() {
+      const stillActive = [];
+      activeEvents.forEach(function(e) {
+        if (player.monthIndex >= e.endMonth) {
+          const log = Object.assign({}, e, {
+            endMonth: e.endMonth,
+            marketResult: e.summary
+          });
+          eventLog.unshift(log);
+          addNews(e.name + " ended", e.summary, "World Event");
+        } else {
+          stillActive.push(e);
+        }
+      });
+      activeEvents = stillActive;
+      if (eventLog.length > 80) eventLog.length = 80;
+    }
+
+    function maybeCompanyNews() {
+      const chance = 0.35 + companies.length / 900;
+      if (Math.random() > chance) return;
+      const c = companies[Math.floor(Math.random() * companies.length)];
+      let candidates = newsTemplates.filter(n => !n.tags.length || n.tags.includes(c.industry));
+      if (!candidates.length) candidates = newsTemplates;
+      const n = candidates[Math.floor(Math.random() * candidates.length)];
+      const scaled = n.effect * (0.65 + c.riskLevel / 12) * rand(0.55, 1.25);
+      c.newsImpact += scaled;
+      c.recentNews = n.title + ". Expected direct impact: " + signedPct(scaled) + ".";
+      addNews(c.ticker + ": " + n.title, c.name + " (" + c.industry + ") is affected. Direct stock impact: " + signedPct(scaled) + ".", "Company News");
+    }
+
+    function processYearEnd(yearJustEnded) {
+      const startNW = player.annualStartNetWorth;
+      applyAnnualInterest();
+      const dividends = payDividends();
+      const brokerFees = chargeAnnualBrokerFees();
+      const insurancePremiums = chargeAnnualInsurancePremiums();
+      const endNW = getPortfolioValues().netWorth;
+      const annualPL = endNW - startNW;
+      const annualReturn = startNW !== 0 ? annualPL / Math.abs(startNW) : 0;
+      rivals.forEach(function(r) {
+        r.lastYearReturn = r.startYearNetWorth !== 0 ? (r.currentNetWorth - r.startYearNetWorth) / Math.abs(r.startYearNetWorth) : 0;
+        r.startYearNetWorth = r.currentNetWorth;
+      });
+      const best = rankAssets(a => returnOverMonths(a, 12), true)[0];
+      const worst = rankAssets(a => returnOverMonths(a, 12), false)[0];
+      const report = {
+        year: yearJustEnded,
+        startNW,
+        endNW,
+        annualPL,
+        annualReturn,
+        interestPaid: player.yearInterest,
+        dividends,
+        brokerFees,
+        insurancePremiums,
+        subscriptionCosts: player.yearSubscriptionCosts,
+        insuranceClaims: player.yearInsuranceClaims,
+        rentalIncome: player.yearRentalIncome,
+        maintenanceCosts: player.yearMaintenanceCosts,
+        realEstateValueChange: player.yearRealEstateValueChange,
+        rumors: player.annualRumors.slice(),
+        rivalRank: getPlayerRankInfo().rank,
+        bestRival: getBestRivalPerformer(),
+        events: player.annualEvents.slice(),
+        best: best ? best[0].name + " " + signedPct(best[1]) : "No data",
+        worst: worst ? worst[0].name + " " + signedPct(worst[1]) : "No data",
+        advice: makeAdvice()
+      };
+      annualReports.unshift(report);
+      addNews("Annual report " + yearJustEnded, "Net worth changed by " + money(annualPL) + ". Dividends: " + money(dividends) + ". Interest paid: " + money(player.yearInterest) + ". Broker fees: " + money(brokerFees) + ". Insurance premiums: " + money(insurancePremiums) + ".", "Annual Report");
+      player.annualStartNetWorth = endNW;
+      player.yearDividends = 0;
+      player.yearInterest = 0;
+      player.yearBrokerFees = 0;
+      player.yearSubscriptionCosts = 0;
+      player.yearInsuranceCosts = 0;
+      player.yearInsuranceClaims = 0;
+      player.yearRentalIncome = 0;
+      player.yearMaintenanceCosts = 0;
+      player.yearRealEstateValueChange = 0;
+      player.annualRumors = [];
+      player.annualEvents = [];
+    }
+
+    function applyAnnualInterest() {
+      if (player.debt <= 0) return;
+      const rate = getInterestRate();
+      const interest = player.debt * rate;
+      player.debt += interest;
+      player.yearInterest += interest;
+      player.totalInterestPaid += interest;
+      addNews("Debt interest charged", "Your debt increased by " + money(interest) + " at an annual rate of " + pct(rate) + ".", "Interest Rate News");
+    }
+
+    function payDividends() {
+      let total = 0;
+      Object.keys(player.stockHoldings).forEach(function(id) {
+        const c = companies.find(x => x.id === id);
+        const h = player.stockHoldings[id];
+        if (c && h.shares > 0) total += h.shares * c.currentPrice * c.dividendYield;
+      });
+      Object.keys(player.fundHoldings).forEach(function(id) {
+        const f = indexFunds.find(x => x.id === id);
+        const h = player.fundHoldings[id];
+        if (f && h.shares > 0) total += h.shares * f.currentPrice * f.dividendYield;
+      });
+      player.cash += total;
+      player.totalDividends += total;
+      player.yearDividends += total;
+      if (total > 0) addNews("Dividends paid", "You received " + money(total) + " in annual dividends.", "Dividend News");
+      return total;
+    }
+
+    function chargeAnnualBrokerFees() {
+      let total = 0;
+      brokers.forEach(function(b) {
+        const h = player.brokerAccounts[b.id];
+        if (!h || h.value <= 0) return;
+        const fee = h.value * b.annualFee;
+        h.value = Math.max(0, h.value - fee);
+        total += fee;
+      });
+      player.totalBrokerFees += total;
+      player.yearBrokerFees += total;
+      if (total > 0) addNews("Broker management fees charged", "Broker accounts charged " + money(total) + " in annual management fees.", "Broker News");
+      return total;
+    }
+
+    function insurancePremium(product, values) {
+      const riskMultiplier = 1 + activeEvents.filter(e => e.type === "negative").reduce((sum, e) => sum + e.severity * 0.08, 0);
+      let base = product.flat;
+      if (product.id === "I0") base += player.debt * product.basePremium;
+      else if (product.id === "I1") base += (values.stockValue + values.fundValue + values.cryptoValue) * product.basePremium;
+      else if (product.id === "I2") base += (values.brokerValue + values.annualDividendIncome + values.annualRentalIncome) * product.basePremium;
+      return base * riskMultiplier;
+    }
+
+    function chargeAnnualInsurancePremiums() {
+      const values = getPortfolioValues();
+      let total = 0;
+      insuranceProducts.forEach(function(product) {
+        if (!player.insurance[product.id]) return;
+        const premium = insurancePremium(product, values);
+        if (player.cash >= premium) {
+          player.cash -= premium;
+          total += premium;
+        } else {
+          player.insurance[product.id] = false;
+          addNews(product.name + " canceled", "The premium could not be paid, so coverage ended.", "Insurance News");
+        }
+      });
+      player.totalInsuranceCosts += total;
+      player.yearInsuranceCosts += total;
+      if (total > 0) addNews("Insurance premiums paid", "You paid " + money(total) + " for active insurance coverage.", "Insurance News");
+      return total;
+    }
+
+    function chargeMonthlySubscriptions() {
+      let total = 0;
+      subscriptionPlans.forEach(function(plan) {
+        if (!player.subscriptions[plan.id]) return;
+        const fee = plan.cost / 12;
+        if (player.cash >= fee) {
+          player.cash -= fee;
+          total += fee;
+        } else {
+          player.subscriptions[plan.id] = false;
+          addNews(plan.name + " canceled", "The subscription fee could not be paid.", "Investment Advice");
+        }
+      });
+      player.totalSubscriptionCosts += total;
+      player.yearSubscriptionCosts += total;
+    }
+
+    function processRealEstateIncome() {
+      let income = 0;
+      let maintenance = 0;
+      Object.keys(player.realEstateHoldings || {}).forEach(function(id) {
+        const p = realEstateAssets.find(x => x.id === id);
+        const h = player.realEstateHoldings[id];
+        if (!p || !h || h.units <= 0) return;
+        const monthlyRent = p.annualRent * h.units * p.occupancy / 12;
+        const monthlyMaintenance = p.maintenance * h.units / 12;
+        income += monthlyRent;
+        maintenance += monthlyMaintenance;
+        if (player.cash + income >= maintenance) {
+          p.condition = clamp((p.condition || 100) + 0.04, 35, 100);
+        } else {
+          p.condition = clamp((p.condition || 100) - 1.2, 20, 100);
+          p.currentValue *= 0.995;
+        }
+        p.incomeHistory.push({ monthIndex: player.monthIndex, income: monthlyRent, maintenance: monthlyMaintenance });
+        if (p.incomeHistory.length > 180) p.incomeHistory.shift();
+      });
+      player.cash += income - maintenance;
+      player.totalRentalIncome += income;
+      player.totalMaintenanceCosts += maintenance;
+      player.yearRentalIncome += income;
+      player.yearMaintenanceCosts += maintenance;
+    }
+
+    function applyMonthlyInsuranceProtections() {
+      const severe = activeEvents.filter(e => e.type === "negative" && e.severity >= 3);
+      if (!severe.length) return;
+      const values = getPortfolioValues();
+      let claim = 0;
+      severe.forEach(function(e) {
+        insuranceProducts.forEach(function(product) {
+          if (!player.insurance[product.id] || !product.risks.includes(e.name)) return;
+          let base = 0;
+          if (product.id === "I0") base = player.debt * 0.004 * e.severity;
+          if (product.id === "I1") base = (values.stockValue + values.fundValue + values.cryptoValue) * 0.003 * e.severity;
+          if (product.id === "I2") base = (values.brokerValue + values.annualDividendIncome + values.annualRentalIncome) * 0.0025 * e.severity;
+          const payout = base * product.coverage;
+          if (payout > 0) {
+            claim += payout;
+            player.insuranceClaims[product.id] = (player.insuranceClaims[product.id] || 0) + payout;
+          }
+        });
+      });
+      if (claim > 0) {
+        player.cash += claim;
+        player.totalInsuranceClaims += claim;
+        player.yearInsuranceClaims += claim;
+        addNews("Insurance protection used", "Active insurance reduced covered crisis damage by " + money(claim) + ".", "Insurance News");
+      }
+    }
+
+    function updateCreditScoreMonthly() {
+      const values = getPortfolioValues();
+      const debtRatio = values.totalAssets > 0 ? player.debt / values.totalAssets : (player.debt > 0 ? 5 : 0);
+      let delta = 0.04;
+      if (values.netWorth > player.annualStartNetWorth) delta += 0.08;
+      if (debtRatio < 0.35) delta += 0.06;
+      if (debtRatio > 0.85) delta -= 0.25;
+      if (debtRatio > 1.4) delta -= 0.5;
+      if (values.netWorth < 0) delta -= 0.35;
+      if (isPortfolioConcentrated()) delta -= 0.16;
+      activeEvents.forEach(function(e) { delta += e.credit * e.severity / 3 / 12; });
+      player.creditScore = clamp(player.creditScore + delta, 0, 100);
+    }
+
+    function updateRivals() {
+      rivals.forEach(function(r) {
+        if (r.bankrupt) return;
+        let change = 0.004;
+        const marketMood = activeEvents.reduce((sum, e) => sum + e.market * e.severity / 3, 0);
+        const cryptoEffect = combinedCryptoEffect().effect + combinedRumorEffectFor("crypto", "Crypto");
+        const realEstateEffect = realEstateAssets.reduce((sum, p) => sum + propertyChange(p), 0) / Math.max(1, realEstateAssets.length);
+        const techEffect = ["AI", "Technology", "Semiconductor", "Robotics"].reduce((sum, ind) => sum + combinedEffectsForIndustry(ind).industry + combinedRumorEffectFor("industry", ind), 0) / 4;
+        const stableEffect = ["Food", "Consumer Goods", "Communication"].reduce((sum, ind) => sum + combinedEffectsForIndustry(ind).industry, 0) / 3;
+        change += marketMood * 0.15;
+        change += (r.weights.tech || 0) * techEffect / 2;
+        change += (r.weights.crypto || 0) * cryptoEffect / 2;
+        change += (r.weights.realestate || 0) * realEstateEffect * 2;
+        change += (r.weights.stable || 0) * (stableEffect + 0.015) / 2;
+        change += (r.weights.dividend || 0) * 0.003;
+        change += rand(-r.risk / 220, r.risk / 180);
+        activeEvents.forEach(function(e) {
+          if ((e.name === "Global Economic Recession" || e.name === "Political Recession") && r.risk >= 8) change -= 0.025 * e.severity / 3;
+          if (e.name === "Global AI Boom" && r.name === "Olivia Techwave") change += 0.035 * e.severity / 3;
+          if (e.name === "Sharp Interest Rate Increase" && r.name === "Sofia Brickwell") change -= 0.032 * e.severity / 3;
+          if (e.name === "War Outbreak" && r.name === "Emma Safehold") change -= 0.006 * e.severity / 3;
+        });
+        const old = r.currentNetWorth;
+        r.currentNetWorth = Math.max(-250000, r.currentNetWorth * (1 + clamp(change, -0.42, 0.55)) - Math.max(0, r.debt) * 0.002);
+        r.cash = Math.max(0, r.cash * (1 + change * 0.15));
+        if (r.currentNetWorth < -100000) {
+          r.bankrupt = true;
+          addNews(r.name + " went bankrupt", r.name + " lost control of their strategy.", "Rival News");
+        }
+        r.history.push({ monthIndex: player.monthIndex, value: r.currentNetWorth });
+        if (r.history.length > 180) r.history.shift();
+        if (Math.random() < 0.09) addRivalMessage(r, old, r.currentNetWorth);
+      });
+      updateRivalRanks();
+    }
+
+    function addRivalMessage(r, oldValue, newValue) {
+      const gain = newValue >= oldValue;
+      const event = activeEvents[0];
+      let msg = r.name + (gain ? " gained ground with " : " lost ground from ") + r.focus + ".";
+      if (event && r.name === "Olivia Techwave" && event.name.includes("AI")) msg = "Olivia Techwave bought more AI stocks.";
+      if (event && r.name === "Kenji Riskmax" && event.name.includes("Crypto")) msg = "Kenji Riskmax doubled down on risky assets.";
+      if (event && r.name === "Emma Safehold" && event.type === "negative") msg = "Emma Safehold moved money into index funds during the downturn.";
+      if (event && r.name === "Sofia Brickwell" && event.name.includes("Real Estate")) msg = "Sofia Brickwell adjusted her property portfolio.";
+      if (r.name === "Leo Chainborn" && combinedCryptoEffect().effect < -0.1) msg = "Leo Chainborn lost heavily after a crypto shock.";
+      addNews(msg, "Rival net worth is now " + money(newValue) + ".", "Rival News");
+    }
+
+    function updateRivalRanks() {
+      const leaderboard = getLeaderboard();
+      leaderboard.forEach((entry, i) => {
+        if (entry.isPlayer) {
+          if (player.lastRank === 1 && i + 1 === 1 && player.monthIndex % 12 === 0) player.yearsRankOne += 1;
+          player.lastRank = i + 1;
+        } else {
+          const r = rivals.find(x => x.id === entry.id);
+          if (r) r.rank = i + 1;
+        }
+      });
+    }
+
+    function getLeaderboard() {
+      const playerValues = getPortfolioValues();
+      const playerHistory = player.assetHistory || [];
+      const playerStart = playerHistory.length > 12 ? playerHistory[playerHistory.length - 13].value : (playerHistory[0] ? playerHistory[0].value : playerValues.netWorth);
+      const list = [{
+        id: "PLAYER", name: "Player", isPlayer: true, netWorth: playerValues.netWorth,
+        return1y: playerStart !== 0 ? (playerValues.netWorth - playerStart) / Math.abs(playerStart) : 0,
+        risk: Math.round(calculatePlayerRisk()), main: "Self-directed portfolio"
+      }];
+      rivals.forEach(function(r) {
+        const start = r.history.length > 12 ? r.history[r.history.length - 13].value : r.history[0].value;
+        list.push({
+          id: r.id, name: r.name, style: r.style, netWorth: r.currentNetWorth, return1y: start !== 0 ? (r.currentNetWorth - start) / Math.abs(start) : 0,
+          risk: r.risk, main: r.mainInvestments
+        });
+      });
+      return list.sort((a, b) => b.netWorth - a.netWorth);
+    }
+
+    function getPlayerRankInfo() {
+      const board = getLeaderboard();
+      const index = board.findIndex(x => x.isPlayer);
+      const above = index > 0 ? board[index - 1] : null;
+      return { rank: index + 1, total: board.length, above, aboveGap: above ? above.netWorth - board[index].netWorth : 0 };
+    }
+
+    function getBestRivalPerformer() {
+      const best = rivals.slice().sort((a, b) => b.lastYearReturn - a.lastYearReturn)[0];
+      return best ? best.name : "No rivals";
+    }
+
+    function calculatePlayerRisk() {
+      const values = getPortfolioValues();
+      if (values.totalAssets <= 0) return 4;
+      return clamp(
+        values.cryptoValue / values.totalAssets * 10 +
+        values.stockValue / values.totalAssets * 5 +
+        values.brokerValue / values.totalAssets * 4 +
+        values.realEstateValue / values.totalAssets * 3 +
+        Math.min(4, player.debt / Math.max(1, values.totalAssets) * 5),
+        1, 10
+      );
+    }
+
+    function borrowMoney() {
+      const amount = Number(document.getElementById("borrowAmount").value || 0);
+      if (amount <= 0) return showToast("Enter a loan amount.");
+      const available = Math.max(0, getMaxLoan() - player.debt);
+      if (amount > available + 0.01) return showToast("Bank refused: loan amount exceeds your available credit.");
+      player.cash += amount;
+      player.debt += amount;
+      player.creditScore = clamp(player.creditScore - amount / Math.max(100000, getMaxLoan()) * 2.2, 0, 100);
+      addNews("Loan borrowed", "You borrowed " + money(amount) + ". Debt must be managed carefully.", "Bank News");
+      showToast("Borrowed " + money(amount) + ".");
+      renderAll();
+    }
+
+    function repayDebt() {
+      const amount = Number(document.getElementById("repayAmount").value || 0);
+      if (amount <= 0) return showToast("Enter a repayment amount.");
+      const pay = Math.min(amount, player.cash, player.debt);
+      if (pay <= 0) return showToast("Not enough cash.");
+      player.cash -= pay;
+      player.debt -= pay;
+      player.creditScore = clamp(player.creditScore + 1 + pay / Math.max(50000, getMaxLoan()) * 5, 0, 100);
+      addNews("Debt repaid", "You repaid " + money(pay) + ". Credit score improved.", "Bank News");
+      showToast("Repaid " + money(pay) + ".");
+      renderAll();
+    }
+
+    function depositBroker(id) {
+      const b = brokers.find(x => x.id === id);
+      const amount = Number(document.getElementById("broker-" + id).value || 0);
+      if (!b || amount <= 0) return showToast("Enter a broker deposit amount.");
+      const h = player.brokerAccounts[id] || { value: 0, cost: 0, history: [] };
+      if (h.value + amount < b.minCapital) return showToast("Minimum required capital is " + money(b.minCapital) + ".");
+      if (amount > player.cash) return showToast("Not enough cash.");
+      player.cash -= amount;
+      h.value += amount;
+      h.cost += amount;
+      h.history = h.history || [];
+      h.history.push({ monthIndex: player.monthIndex, value: h.value });
+      player.brokerAccounts[id] = h;
+      addNews("Broker deposit", "Deposited " + money(amount) + " into " + b.name + ".", "Broker News");
+      renderAll();
+    }
+
+    function withdrawBroker(id) {
+      const b = brokers.find(x => x.id === id);
+      const amount = Number(document.getElementById("broker-" + id).value || 0);
+      const h = player.brokerAccounts[id];
+      if (!b || !h || amount <= 0) return showToast("Enter a broker withdrawal amount.");
+      if (amount > h.value + 0.01) return showToast("Not enough broker balance.");
+      const take = amount;
+      player.cash += take;
+      const costReduction = h.value > 0 ? h.cost * (take / h.value) : 0;
+      h.value -= take;
+      h.cost = Math.max(0, h.cost - costReduction);
+      player.realizedPL += take - costReduction;
+      h.history = h.history || [];
+      h.history.push({ monthIndex: player.monthIndex, value: h.value });
+      if (h.value <= 0.01) delete player.brokerAccounts[id]; else player.brokerAccounts[id] = h;
+      addNews("Broker withdrawal", "Withdrew " + money(take) + " from " + b.name + ".", "Broker News");
+      renderAll();
+    }
+
+    function toggleSubscription(id) {
+      const plan = subscriptionPlans.find(p => p.id === id);
+      if (!plan) return;
+      player.subscriptions[id] = !player.subscriptions[id];
+      addNews(plan.name + (player.subscriptions[id] ? " subscribed" : " canceled"), player.subscriptions[id] ? "Advice will appear in the News / Advice tab." : "Subscription fees stopped.", "Investment Advice");
+      if (player.subscriptions[id]) generateAdvice(true);
+      renderAll();
+    }
+
+    function toggleInsurance(id) {
+      const product = insuranceProducts.find(p => p.id === id);
+      if (!product) return;
+      player.insurance[id] = !player.insurance[id];
+      addNews(product.name + (player.insurance[id] ? " activated" : " canceled"), product.protects, "Insurance News");
+      renderAll();
+    }
+
+    function tradeCrypto(id, side) {
+      const c = cryptos.find(x => x.id === id);
+      const units = Number(document.getElementById("crypto-" + id).value || 0);
+      if (!c || units <= 0) return showToast("Enter a valid crypto amount.");
+      const h = player.cryptoHoldings[id] || { units: 0, avg: 0 };
+      const cost = units * c.currentPrice;
+      if (side === "buy") {
+        if (cost > player.cash) return showToast("Not enough cash.");
+        const newUnits = h.units + units;
+        h.avg = newUnits > 0 ? (h.units * h.avg + cost) / newUnits : c.currentPrice;
+        h.units = newUnits;
+        player.cryptoHoldings[id] = h;
+        player.cash -= cost;
+        addNews("Crypto bought", "Bought " + formatShares(units) + " " + c.symbol + " for " + money(cost) + ".", "Crypto News");
+      } else {
+        if (h.units + 0.000001 < units) return showToast("You do not own enough crypto units.");
+        h.units -= units;
+        player.cash += cost;
+        player.realizedPL += cost - units * h.avg;
+        if (h.units <= 0.000001) delete player.cryptoHoldings[id]; else player.cryptoHoldings[id] = h;
+        addNews("Crypto sold", "Sold " + formatShares(units) + " " + c.symbol + " for " + money(cost) + ".", "Crypto News");
+      }
+      renderAll();
+    }
+
+    function buyProperty(id) {
+      const p = realEstateAssets.find(x => x.id === id);
+      const units = Math.max(1, Math.floor(Number(document.getElementById("property-" + id).value || 1)));
+      if (!p || units <= 0) return showToast("Enter a valid property amount.");
+      const cost = p.currentValue * units;
+      if (cost > player.cash + 0.01) return showToast("Not enough cash.");
+      const h = player.realEstateHoldings[id] || { units: 0, avgCost: 0 };
+      const newUnits = h.units + units;
+      h.avgCost = newUnits > 0 ? (h.units * h.avgCost + cost) / newUnits : p.currentValue;
+      h.units = newUnits;
+      player.realEstateHoldings[id] = h;
+      player.cash -= cost;
+      addNews("Real estate purchased", "Bought " + units + " " + p.type + " property unit(s) for " + money(cost) + ".", "Real Estate News");
+      renderAll();
+    }
+
+    function sellProperty(id) {
+      const p = realEstateAssets.find(x => x.id === id);
+      const units = Math.max(1, Math.floor(Number(document.getElementById("property-" + id).value || 1)));
+      const h = player.realEstateHoldings[id];
+      if (!p || !h || units <= 0) return showToast("Enter a valid property amount.");
+      if (h.units < units) return showToast("Not enough property units.");
+      const proceeds = p.currentValue * units;
+      const costBasis = h.avgCost * units;
+      h.units -= units;
+      player.cash += proceeds;
+      player.realizedPL += proceeds - costBasis;
+      if (h.units <= 0) delete player.realEstateHoldings[id]; else player.realEstateHoldings[id] = h;
+      addNews("Real estate sold", "Sold " + units + " " + p.type + " property unit(s) for " + money(proceeds) + ".", "Real Estate News");
+      renderAll();
+    }
+
+    function quickTrade(kind, id, side) {
+      const a = kind === "stock" ? companies.find(c => c.id === id) : indexFunds.find(f => f.id === id);
+      if (!a) return;
+      const sharesText = prompt((side === "buy" ? "Buy" : "Sell") + " how many shares of " + a.ticker + "?");
+      if (sharesText === null) return;
+      const shares = Number(sharesText);
+      executeTrade(kind, id, side, shares);
+    }
+
+    function trade(kind, id, side, inputId) {
+      const shares = Number(document.getElementById(inputId).value || 0);
+      executeTrade(kind, id, side, shares);
+    }
+
+    function executeTrade(kind, id, side, shares) {
+      if (!Number.isFinite(shares) || shares <= 0) return showToast("Enter a valid number of shares.");
+      shares = Math.floor(shares * 1000) / 1000;
+      const a = kind === "stock" ? companies.find(c => c.id === id) : indexFunds.find(f => f.id === id);
+      if (!a) return;
+      const book = kind === "stock" ? player.stockHoldings : player.fundHoldings;
+      const h = book[id] || { shares: 0, avg: 0 };
+      const cost = shares * a.currentPrice;
+      if (side === "buy") {
+        if (cost > player.cash + 0.001) return showToast("Not enough cash.");
+        const newShares = h.shares + shares;
+        const newAvg = newShares > 0 ? ((h.shares * h.avg) + cost) / newShares : 0;
+        book[id] = { shares: newShares, avg: newAvg };
+        player.cash -= cost;
+        addNews("Trade executed", "Bought " + formatShares(shares) + " shares of " + a.ticker + " for " + money(cost) + ".", "Trade News");
+        showToast("Bought " + formatShares(shares) + " " + a.ticker + ".");
+      } else {
+        if (h.shares + 0.0001 < shares) return showToast("You do not own enough shares.");
+        const proceeds = cost;
+        const realized = proceeds - shares * h.avg;
+        h.shares -= shares;
+        player.cash += proceeds;
+        player.realizedPL += realized;
+        if (h.shares <= 0.0001) delete book[id]; else book[id] = h;
+        addNews("Trade executed", "Sold " + formatShares(shares) + " shares of " + a.ticker + " for " + money(proceeds) + ". Realized P/L: " + money(realized) + ".", "Trade News");
+        showToast("Sold " + formatShares(shares) + " " + a.ticker + ".");
+      }
+      checkEndStates();
+      renderAll();
+      if (selectedAsset && selectedAsset.id === id) renderDetail(kind, id);
+    }
+
+    function getPortfolioValues() {
+      let stockValue = 0, stockCost = 0, fundValue = 0, fundCost = 0, brokerValue = 0, brokerCost = 0, cryptoValue = 0, cryptoCost = 0, realEstateValue = 0, realEstateCost = 0, annualDividendIncome = 0, annualRentalIncome = 0;
+      Object.keys(player.stockHoldings || {}).forEach(function(id) {
+        const c = companies.find(x => x.id === id);
+        const h = player.stockHoldings[id];
+        if (!c || !h) return;
+        stockValue += h.shares * c.currentPrice;
+        stockCost += h.shares * h.avg;
+        annualDividendIncome += h.shares * c.currentPrice * c.dividendYield;
+      });
+      Object.keys(player.fundHoldings || {}).forEach(function(id) {
+        const f = indexFunds.find(x => x.id === id);
+        const h = player.fundHoldings[id];
+        if (!f || !h) return;
+        fundValue += h.shares * f.currentPrice;
+        fundCost += h.shares * h.avg;
+        annualDividendIncome += h.shares * f.currentPrice * f.dividendYield;
+      });
+      Object.keys(player.brokerAccounts || {}).forEach(function(id) {
+        const h = player.brokerAccounts[id];
+        if (!h) return;
+        brokerValue += h.value || 0;
+        brokerCost += h.cost || 0;
+      });
+      Object.keys(player.cryptoHoldings || {}).forEach(function(id) {
+        const c = cryptos.find(x => x.id === id);
+        const h = player.cryptoHoldings[id];
+        if (!c || !h) return;
+        cryptoValue += h.units * c.currentPrice;
+        cryptoCost += h.units * h.avg;
+      });
+      Object.keys(player.realEstateHoldings || {}).forEach(function(id) {
+        const p = realEstateAssets.find(x => x.id === id);
+        const h = player.realEstateHoldings[id];
+        if (!p || !h) return;
+        realEstateValue += h.units * p.currentValue;
+        realEstateCost += h.units * h.avgCost;
+        annualRentalIncome += h.units * p.annualRent * p.occupancy - h.units * p.maintenance;
+      });
+      const totalAssets = player.cash + stockValue + fundValue + brokerValue + cryptoValue + realEstateValue;
+      const netWorth = totalAssets - player.debt;
+      const unrealizedPL = (stockValue + fundValue + brokerValue + cryptoValue + realEstateValue) - (stockCost + fundCost + brokerCost + cryptoCost + realEstateCost);
+      const totalPL = unrealizedPL + player.realizedPL + player.totalDividends + player.totalRentalIncome + player.totalInsuranceClaims - player.totalInterestPaid - player.totalBrokerFees - player.totalSubscriptionCosts - player.totalInsuranceCosts - player.totalMaintenanceCosts;
+      return { stockValue, fundValue, brokerValue, cryptoValue, realEstateValue, totalAssets, netWorth, unrealizedPL, totalPL, annualDividendIncome, annualRentalIncome };
+    }
+
+    function getHolding(kind, id) {
+      const book = kind === "stock" ? player.stockHoldings : player.fundHoldings;
+      return book[id] || { shares: 0, avg: 0 };
+    }
+
+    function getMaxLoan() {
+      const values = getPortfolioValues();
+      let base = 100000;
+      const score = player.creditScore;
+      if (score >= 90) base = 500000 + Math.max(0, values.netWorth) * 1.2;
+      else if (score >= 75) base = 300000 + Math.max(0, values.netWorth) * 0.9;
+      else if (score >= 60) base = 100000 + Math.max(0, values.netWorth) * 0.55;
+      else if (score >= 40) base = 50000 + Math.max(0, values.netWorth) * 0.25;
+      else if (score >= 20) base = 18000 + Math.max(0, values.netWorth) * 0.08;
+      else base = Math.max(0, Math.max(0, values.netWorth) * 0.02);
+      const severePenalty = activeEvents.some(e => e.type === "negative" && e.severity >= 4) ? 0.75 : 1;
+      return Math.max(0, base * severePenalty);
+    }
+
+    function getInterestRate() {
+      const s = player.creditScore;
+      let rate = s >= 90 ? 0.03 : s >= 75 ? 0.05 : s >= 60 ? 0.08 : s >= 40 ? 0.12 : s >= 20 ? 0.18 : 0.25;
+      activeEvents.forEach(e => rate += e.rateBump * e.severity / 3);
+      return clamp(rate, 0.01, 0.45);
+    }
+
+    function getRiskWarnings() {
+      const values = getPortfolioValues();
+      const warnings = [];
+      const debtRatio = values.totalAssets > 0 ? player.debt / values.totalAssets : (player.debt > 0 ? 99 : 0);
+      if (player.debt > values.totalAssets * 0.8 && player.debt > 10000) warnings.push({ level: "warning", text: "Warning: Your debt is becoming dangerous." });
+      if (debtRatio > 1.3) warnings.push({ level: "danger", text: "Warning: Debt is larger than your assets. Bankruptcy risk is high." });
+      if (isPortfolioConcentrated()) warnings.push({ level: "warning", text: "Warning: Your portfolio is too concentrated in one stock." });
+      if (values.cryptoValue > values.totalAssets * 0.35 && values.cryptoValue > 5000) warnings.push({ level: "warning", text: "Warning: Too much crypto exposure can swing net worth quickly." });
+      if (values.realEstateValue > values.totalAssets * 0.62 && values.realEstateValue > 100000) warnings.push({ level: "warning", text: "Warning: Your portfolio is heavily concentrated in real estate." });
+      if (activeEvents.some(e => e.type === "negative" && e.severity >= 4) && !Object.values(player.insurance).some(Boolean)) warnings.push({ level: "warning", text: "Warning: No insurance is active during a severe crisis." });
+      if (player.yearSubscriptionCosts > Math.max(1000, values.totalAssets * 0.03)) warnings.push({ level: "warning", text: "Warning: Expensive subscriptions are reducing profit." });
+      if (player.yearBrokerFees > Math.max(1000, values.brokerValue * 0.015)) warnings.push({ level: "warning", text: "Warning: Broker fees are high relative to managed assets." });
+      if ((values.stockValue > 0 && values.fundValue + values.brokerValue + values.realEstateValue < values.totalAssets * 0.12) || values.totalAssets > 100000 && Object.keys(player.stockHoldings).length <= 1 && values.cryptoValue === 0) warnings.push({ level: "warning", text: "Warning: Portfolio is not diversified." });
+      if (activeEvents.some(e => e.type === "negative" && e.severity >= 4)) warnings.push({ level: "warning", text: "Warning: A severe world event is damaging the market." });
+      if (getInterestRate() >= 0.16) warnings.push({ level: "warning", text: "Warning: Your interest rate is very high." });
+      if (player.debt > values.totalAssets * 0.5 && activeEvents.some(e => e.name === "Sharp Interest Rate Increase")) warnings.push({ level: "danger", text: "Warning: Interest rates are rising while debt is high." });
+      if (activeEvents.some(e => e.name === "Interest Rate Cuts")) warnings.push({ level: "warning", text: "Real estate is becoming expensive because interest rates are low." });
+      if (activeEvents.some(e => e.name === "Sharp Interest Rate Increase")) warnings.push({ level: "warning", text: "High interest rates are hurting property values." });
+      if (Object.keys(player.realEstateHoldings).some(id => (realEstateAssets.find(p => p.id === id) || {}).tags?.includes("tourism")) && activeEvents.some(e => e.name === "Pandemic Outbreak" || e.name === "Consumer Spending Decline")) warnings.push({ level: "warning", text: "Your hotel property is suffering because tourism is weak." });
+      if (player.yearMaintenanceCosts > player.yearRentalIncome * 0.55 && player.yearMaintenanceCosts > 0) warnings.push({ level: "warning", text: "Maintenance costs are reducing your rental profit." });
+      if (values.netWorth < 0) warnings.push({ level: "danger", text: "Warning: Your net worth is negative." });
+      return warnings;
+    }
+
+    function getBankruptcyRiskText() {
+      const values = getPortfolioValues();
+      const debtRatio = values.totalAssets > 0 ? player.debt / values.totalAssets : (player.debt > 0 ? 99 : 0);
+      if (player.creditScore < 15 && values.netWorth < -50000) return { level: "danger", text: "Bankruptcy risk is critical: credit score is extremely low and net worth is deeply negative." };
+      if (debtRatio > 1.5) return { level: "danger", text: "Bankruptcy risk is high: debt is much larger than total assets." };
+      if (getInterestRate() >= 0.18) return { level: "warning", text: "Bankruptcy risk warning: your interest rate is punishing and debt can grow quickly." };
+      if (player.debt > 0) return { level: "warning", text: "Debt is manageable only if investments and repayment stay disciplined." };
+      return { level: "warning", text: "No debt. Bankruptcy risk is currently low." };
+    }
+
+    function isPortfolioConcentrated() {
+      const values = getPortfolioValues();
+      const invested = values.stockValue + values.fundValue;
+      if (invested < 10000) return false;
+      let maxOne = 0, maxRisk = 0;
+      Object.keys(player.stockHoldings).forEach(function(id) {
+        const c = companies.find(x => x.id === id);
+        const h = player.stockHoldings[id];
+        if (c) {
+          const val = h.shares * c.currentPrice;
+          if (val > maxOne) { maxOne = val; maxRisk = c.riskLevel; }
+        }
+      });
+      return maxOne / invested > 0.62 && maxRisk >= 7;
+    }
+
+    function checkEndStates() {
+      const values = getPortfolioValues();
+      if (values.netWorth >= GOAL_NET_WORTH && !player.hasWon) {
+        player.hasWon = true;
+        player.victoryAcknowledged = false;
+        player.victory = true;
+        player.paused = true;
+        saveGame(false);
+        return;
+      }
+      const assets = values.totalAssets;
+      const debtProtection = player.insurance && player.insurance.I0 ? 1.28 : 1;
+      if (player.debt > Math.max(150000, assets * 2.4 * debtProtection) && values.netWorth < -75000 * debtProtection) {
+        bankrupt("Debt became much larger than total assets.");
+      } else if (values.netWorth < -350000) {
+        bankrupt("Net worth became extremely negative.");
+      } else if (player.creditScore < 8 && player.debt > assets * 1.1 * debtProtection && player.cash < player.debt * 0.05) {
+        bankrupt("Credit score became too low and you could not repay debt.");
+      }
+    }
+
+    function bankrupt(reason) {
+      player.bankrupt = true;
+      player.paused = true;
+      player.bankruptcyReason = reason || "You lost control of your debt.";
+      addNews("Bankruptcy", player.bankruptcyReason, "Bankruptcy");
+      saveGame(false);
+    }
+
+    function renderEndScreens() {
+      const values = getPortfolioValues();
+      const victory = document.getElementById("victoryScreen");
+      victory.classList.toggle("show", !!player.victory && !player.victoryAcknowledged);
+      victory.innerHTML = `<div class="screen-box">
+        <h1>You became a RU$ billionaire!</h1>
+        <p>Cleared on: ${formatDate()}<br>Net worth: ${money(values.netWorth)}</p>
+        <button class="green" onclick="continueAfterVictory()">Continue</button>
+        <button class="secondary" onclick="viewVictoryScreen()" style="margin-left:8px">View Victory Screen</button>
+        <button class="danger" onclick="resetGame()" style="margin-left:8px">Play Again</button>
+      </div>`;
+
+      const bank = document.getElementById("bankruptcyScreen");
+      bank.classList.toggle("show", !!player.bankrupt);
+      bank.innerHTML = `<div class="screen-box">
+        <h1>Bankruptcy: You lost control of your debt.</h1>
+        <p>Final game date: ${formatDate()}<br>Final net worth: ${money(values.netWorth)}<br>Total debt: ${money(player.debt)}<br>Main reason for failure: ${escapeHtml(player.bankruptcyReason)}</p>
+        <button class="danger" onclick="resetGame()">Reset</button>
+      </div>`;
+    }
+
+    function saveGame(withToast) {
+      const data = {
+        companies, indexFunds, brokers, cryptos, realEstateAssets, rivals, player, activeEvents, activeCryptoEvents, activeRumors, rumorLog, eventLog, newsLog, annualReports,
+        currentTab: currentTab === "market" && selectedAsset ? "market" : currentTab
+      };
+      localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+      if (withToast) showToast("Game saved.");
+    }
+
+    function autosaveQuietly() {
+      try { saveGame(false); } catch (e) {}
+    }
+
+    function loadGame(withToast) {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) {
+        if (withToast) showToast("No saved game found.");
+        return false;
+      }
+      try {
+        const data = JSON.parse(raw);
+        companies = data.companies || generateCompanies();
+        indexFunds = data.indexFunds || generateIndexFunds(companies);
+        brokers = data.brokers || generateBrokers();
+        cryptos = data.cryptos || generateCryptos();
+        realEstateAssets = data.realEstateAssets || generateRealEstateAssets();
+        rivals = data.rivals || generateRivals();
+        player = Object.assign(defaultPlayer(), data.player || {});
+        player.stockHoldings = player.stockHoldings || {};
+        player.fundHoldings = player.fundHoldings || {};
+        player.brokerAccounts = player.brokerAccounts || {};
+        player.cryptoHoldings = player.cryptoHoldings || {};
+        player.realEstateHoldings = player.realEstateHoldings || {};
+        player.subscriptions = player.subscriptions || {};
+        player.insurance = player.insurance || {};
+        player.insuranceClaims = player.insuranceClaims || {};
+        delete player["f" + "xHoldings"];
+        delete player.insurance.I3;
+        activeEvents = data.activeEvents || [];
+        activeCryptoEvents = data.activeCryptoEvents || [];
+        activeRumors = data.activeRumors || [];
+        rumorLog = data.rumorLog || [];
+        eventLog = data.eventLog || [];
+        newsLog = data.newsLog || [];
+        annualReports = data.annualReports || [];
+        currentTab = data.currentTab === ("f" + "x") ? "dashboard" : (data.currentTab || "dashboard");
+        selectedAsset = null;
+        accumulatedMonthProgress = 0;
+        lastRealTime = Date.now();
+        renderAll();
+        if (withToast) showToast("Game loaded.");
+        return true;
+      } catch (e) {
+        showToast("Save file could not be loaded.");
+        return false;
+      }
+    }
+
+    function resetGame() {
+      if (!confirm("Reset the entire game?")) return;
+      localStorage.removeItem(SAVE_KEY);
+      selectedAsset = null;
+      currentTab = "dashboard";
+      accumulatedMonthProgress = 0;
+      lastRealTime = Date.now();
+      initGame();
+      document.getElementById("victoryScreen").classList.remove("show");
+      document.getElementById("bankruptcyScreen").classList.remove("show");
+      showToast("Game reset.");
+    }
+
+    function continueAfterVictory() {
+      player.victoryAcknowledged = true;
+      player.victory = false;
+      player.paused = false;
+      saveGame(false);
+      renderAll();
+    }
+
+    function viewVictoryScreen() {
+      if (!player.hasWon) return showToast("Victory has not been reached yet.");
+      player.victory = true;
+      player.victoryAcknowledged = false;
+      player.paused = true;
+      renderEndScreens();
+    }
+
+    function closeTutorial() {
+      player.tutorialSeen = true;
+      document.getElementById("tutorialModal").classList.remove("show");
+      saveGame(false);
+    }
+
+    function setTab(tab) {
+      currentTab = tab;
+      selectedAsset = null;
+      renderAll();
+    }
+
+    function setSpeed(value) {
+      if (value === "pause") {
+        player.paused = true;
+      } else {
+        player.paused = false;
+        player.speed = Number(value);
+      }
+      renderAll();
+    }
+
+    function drawLineChart(canvasId, points, options) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas || !points || points.length < 2) return;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, w, h);
+      const pad = { l: 68, r: 24, t: 24, b: 46 };
+      const values = points.map(p => Number(p.value || 0));
+      let min = Math.min.apply(null, values);
+      let max = Math.max.apply(null, values);
+      if (min === max) { min -= 1; max += 1; }
+      const range = max - min;
+      min -= range * 0.08;
+      max += range * 0.08;
+      const x = i => pad.l + (w - pad.l - pad.r) * (i / (points.length - 1));
+      const y = v => pad.t + (h - pad.t - pad.b) * (1 - (v - min) / (max - min));
+
+      ctx.strokeStyle = "#e6eaf0";
+      ctx.lineWidth = 1;
+      ctx.font = "12px " + getComputedStyle(document.body).fontFamily;
+      ctx.fillStyle = "#667085";
+      for (let i = 0; i <= 4; i++) {
+        const yy = pad.t + (h - pad.t - pad.b) * i / 4;
+        ctx.beginPath();
+        ctx.moveTo(pad.l, yy);
+        ctx.lineTo(w - pad.r, yy);
+        ctx.stroke();
+        const val = max - (max - min) * i / 4;
+        ctx.fillText(options.money ? compactMoney(val) : val.toFixed(1), 8, yy + 4);
+      }
+
+      const yearMarks = [];
+      points.forEach(function(p, i) {
+        const label = String(p.label).slice(0, 4);
+        if (!yearMarks.includes(label) && (i === 0 || i === points.length - 1 || String(points[i - 1].label).slice(0, 4) !== label)) {
+          yearMarks.push(label);
+          ctx.fillText(label, x(i) - 14, h - 16);
+        }
+      });
+
+      ctx.beginPath();
+      points.forEach(function(p, i) {
+        const xx = x(i), yy = y(p.value);
+        if (i === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
+      });
+      ctx.lineTo(x(points.length - 1), h - pad.b);
+      ctx.lineTo(x(0), h - pad.b);
+      ctx.closePath();
+      ctx.fillStyle = options.fill || "rgba(215,38,61,0.14)";
+      ctx.fill();
+
+      ctx.beginPath();
+      points.forEach(function(p, i) {
+        const xx = x(i), yy = y(p.value);
+        if (i === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
+      });
+      ctx.strokeStyle = options.color || "#d7263d";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      if (options.latestCircle) {
+        const lastPoint = points[points.length - 1];
+        const xx = x(points.length - 1), yy = y(lastPoint.value);
+        ctx.beginPath();
+        ctx.arc(xx, yy, 6, 0, Math.PI * 2);
+        ctx.fillStyle = options.color || "#d7263d";
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "#ffffff";
+        ctx.stroke();
+      }
+    }
+
+    function rankAssets(fn, desc) {
+      return companies.concat(indexFunds).concat(cryptos).map(a => [a, fn(a)]).sort((a, b) => desc ? b[1] - a[1] : a[1] - b[1]).slice(0, 8);
+    }
+
+    function getPlayerBestInvestments() {
+      const rows = [];
+      Object.keys(player.stockHoldings).forEach(function(id) {
+        const c = companies.find(x => x.id === id), h = player.stockHoldings[id];
+        if (c && h.shares) rows.push([c, h.avg > 0 ? (c.currentPrice - h.avg) / h.avg : 0]);
+      });
+      Object.keys(player.fundHoldings).forEach(function(id) {
+        const f = indexFunds.find(x => x.id === id), h = player.fundHoldings[id];
+        if (f && h.shares) rows.push([f, h.avg > 0 ? (f.currentPrice - h.avg) / h.avg : 0]);
+      });
+      Object.keys(player.cryptoHoldings).forEach(function(id) {
+        const c = cryptos.find(x => x.id === id), h = player.cryptoHoldings[id];
+        if (c && h.units) rows.push([c, h.avg > 0 ? (c.currentPrice - h.avg) / h.avg : 0]);
+      });
+      Object.keys(player.brokerAccounts).forEach(function(id) {
+        const b = brokers.find(x => x.id === id), h = player.brokerAccounts[id];
+        if (b && h.value) rows.push([b, h.cost > 0 ? (h.value - h.cost) / h.cost : 0]);
+      });
+      Object.keys(player.realEstateHoldings).forEach(function(id) {
+        const p = realEstateAssets.find(x => x.id === id), h = player.realEstateHoldings[id];
+        if (p && h.units) rows.push([p, h.avgCost > 0 ? (p.currentValue - h.avgCost) / h.avgCost : 0]);
+      });
+      return rows.sort((a, b) => b[1] - a[1]).slice(0, 8);
+    }
+
+    function getAllocations() {
+      const values = getPortfolioValues();
+      const gross = Math.max(1, values.totalAssets + player.debt);
+      return [
+        { label: "Cash", value: player.cash, color: "#64748b" },
+        { label: "Stocks", value: values.stockValue, color: "#2463eb" },
+        { label: "Index funds", value: values.fundValue, color: "#16a34a" },
+        { label: "Broker-managed assets", value: values.brokerValue, color: "#0f766e" },
+        { label: "Crypto", value: values.cryptoValue, color: "#d7263d" },
+        { label: "Real estate", value: values.realEstateValue, color: "#b7791f" },
+        { label: "Debt", value: player.debt, color: "#991b1b" }
+      ].filter(a => a.value > 0).map(a => Object.assign(a, { pct: a.value / gross * 100 })).sort((a, b) => b.pct - a.pct);
+    }
+
+    function recordAssetHistory() {
+      const value = getPortfolioValues().netWorth;
+      player.assetHistory.push({ monthIndex: player.monthIndex, value });
+      if (player.assetHistory.length > 180) player.assetHistory.shift();
+    }
+
+    function addNews(title, body, category) {
+      newsLog.unshift({
+        title,
+        body,
+        category,
+        date: formatDate()
+      });
+      if (newsLog.length > MAX_NEWS) newsLog.length = MAX_NEWS;
+    }
+
+    function newsHtml(n) {
+      return `<div class="news-item"><h3>${escapeHtml(n.title)} <span class="pill gray">${escapeHtml(n.category || "News")}</span></h3><p>${escapeHtml(n.date || "")} · ${escapeHtml(n.body || "")}</p></div>`;
+    }
+
+    function eventHtml(e) {
+      const remainingYears = Math.max(0, (e.endMonth - player.monthIndex) / 12);
+      const affected = Object.keys(e.industries).join(", ");
+      return `<div class="event-card ${e.type}-event">
+        <h3>${e.name} ${stars(e.severity)}</h3>
+        <p><strong>Duration:</strong> ${(e.durationMonths / 12).toFixed(1)} years · <strong>Remaining:</strong> ${remainingYears.toFixed(1)} years</p>
+        <p><strong>Affected industries:</strong> ${affected}</p>
+        <p><strong>Market effect:</strong> ${escapeHtml(e.summary)}</p>
+        <p><strong>Start:</strong> ${dateFromMonth(e.startMonth)} · <strong>Expected end:</strong> ${dateFromMonth(e.endMonth)}</p>
+      </div>`;
+    }
+
+    function logEventHtml(e) {
+      return `<div class="news-item">
+        <h3>${e.name} ${stars(e.severity)}</h3>
+        <p>${dateFromMonth(e.startMonth)} to ${dateFromMonth(e.endMonth)} · ${escapeHtml(e.marketResult || e.summary)}</p>
+      </div>`;
+    }
+
+    function rumorHtml(r) {
+      return `<div class="news-item">
+        <h3>${escapeHtml(r.title)} <span class="pill yellow">${Math.round(r.accuracy * 100)}%</span></h3>
+        <p>${escapeHtml(r.description)}</p>
+        <p>Affected: ${escapeHtml(r.target + (r.secondary ? " / " + r.secondary : ""))} · Effect: ${signedPct(r.effect)} · Confirms in ${Math.max(0, r.confirmMonth - player.monthIndex)} months · Reliability: ${r.reliability} · Risk: ${r.risk}</p>
+      </div>`;
+    }
+
+    function rumorLogHtml(r) {
+      return `<div class="news-item">
+        <h3>${escapeHtml(r.title)} <span class="pill ${r.status === "Confirmed" ? "green" : r.status === "Denied" ? "red" : "yellow"}">${escapeHtml(r.status)}</span></h3>
+        <p>${dateFromMonth(r.startMonth)} to ${dateFromMonth(r.endMonth)} · Accuracy estimate: ${Math.round(r.accuracy * 100)}% · Market effect: ${escapeHtml(r.marketEffect)}</p>
+        <p>${escapeHtml(r.resultText)}</p>
+      </div>`;
+    }
+
+    function reportHtml(r) {
+      return `<div class="news-item">
+        <h3>${r.year} Annual Report</h3>
+        <p>Start: ${money(r.startNW)} · End: ${money(r.endNW)} · P/L: ${money(r.annualPL)} (${signedPct(r.annualReturn)}) · Interest: ${money(r.interestPaid)} · Dividends: ${money(r.dividends)}</p>
+        <p>Broker fees: ${money(r.brokerFees || 0)} · Insurance premiums: ${money(r.insurancePremiums || 0)} · Subscription costs: ${money(r.subscriptionCosts || 0)} · Claims: ${money(r.insuranceClaims || 0)}</p>
+        <p>Rental income: ${money(r.rentalIncome || 0)} · Maintenance: ${money(r.maintenanceCosts || 0)} · Real estate value change: ${money(r.realEstateValueChange || 0)} · Rival rank: #${r.rivalRank || "?"} · Best rival: ${escapeHtml(r.bestRival || "No rivals")}</p>
+        <p>Rumors affecting year: ${escapeHtml((r.rumors || []).join(", ") || "None")}</p>
+        <p>Best: ${escapeHtml(r.best)} · Worst: ${escapeHtml(r.worst)} · Events: ${escapeHtml(r.events.join(", ") || "None")} · Advice: ${escapeHtml(r.advice)}</p>
+      </div>`;
+    }
+
+    function generateAdvice(manual) {
+      const activePlans = subscriptionPlans.filter(p => player.subscriptions[p.id]);
+      if (!activePlans.length) {
+        if (manual) showToast("Subscribe to an advice plan first.");
+        return;
+      }
+      const bestPlan = activePlans.sort((a, b) => b.quality - a.quality)[0];
+      const values = getPortfolioValues();
+      const warnings = getRiskWarnings();
+      const event = activeEvents[0];
+      let candidates = [];
+      if (warnings.length) candidates.push(warnings[0].text);
+      if (event && event.name === "Energy Crisis") candidates.push("A severe energy crisis is active. Energy companies may benefit, but airlines and logistics may suffer.");
+      if (event && event.name === "Pandemic Outbreak") candidates.push("Consider reducing exposure to tourism and aviation stocks during the pandemic.");
+      if (event && event.name === "Global AI Boom") candidates.push("AI companies are benefiting from the current AI boom, but avoid chasing every risky stock.");
+      if (event && event.name === "Sharp Interest Rate Increase" && player.debt > values.totalAssets * 0.4) candidates.push("Your debt level is dangerous because interest rates are rising.");
+      if (values.cryptoValue > values.totalAssets * 0.25) candidates.push("Crypto is a large share of your portfolio; volatility can erase gains quickly.");
+      if (combinedCryptoEffect().volatility > 0.05 || activeCryptoEvents.length) candidates.push("Crypto is highly volatile right now. Be careful with overexposure.");
+      if (values.fundValue < values.stockValue * 0.25 && values.stockValue > 30000) candidates.push("Index funds may be safer during this unstable market.");
+      if (!Object.values(player.insurance).some(Boolean) && activeEvents.some(e => e.type === "negative")) candidates.push("Insurance can reduce covered losses during severe crises, but premiums reduce returns.");
+      if (player.creditScore < 45) candidates.push("Your credit score is low. Repaying debt may improve your loan conditions.");
+      if (player.debt > values.totalAssets * 0.55 && getInterestRate() > 0.12) candidates.push("Your debt is becoming dangerous because interest rates are high.");
+      if (values.realEstateValue > values.totalAssets * 0.55) candidates.push("Real estate is a large share of your wealth. Maintenance and rate risk can reduce returns.");
+      if (activeRumors.length && bestPlan.quality > 0.6) candidates.push("Rumor watch: " + activeRumors[0].title + " has an estimated " + Math.round(activeRumors[0].accuracy * 100) + "% accuracy, but it is not guaranteed.");
+      Object.keys(player.brokerAccounts).forEach(function(id) {
+        const b = brokers.find(x => x.id === id), h = player.brokerAccounts[id];
+        if (b && h && b.annualFee > 0.018) candidates.push("Your broker fees are reducing your long-term profit, especially at " + b.name + ".");
+      });
+      if (!candidates.length) candidates.push("Your portfolio is fairly balanced. Keep watching debt, fees, and event exposure.");
+      let advice = candidates[Math.floor(Math.random() * candidates.length)];
+      const wrongChance = activeEvents.some(e => e.severity >= 4) ? 1 - bestPlan.quality + 0.18 : 1 - bestPlan.quality;
+      if (Math.random() < wrongChance * 0.35) advice = "Signal uncertainty is high. This advice may be wrong: a risky asset could rebound even while fundamentals look weak.";
+      addNews(bestPlan.name + " advice", advice, "Investment Advice");
+      if (manual) {
+        showToast("Advice generated.");
+        renderAll();
+      }
+    }
+
+    function makeAdvice() {
+      const values = getPortfolioValues();
+      const debtRatio = values.totalAssets > 0 ? player.debt / values.totalAssets : 0;
+      if (debtRatio > 1) return "Reduce debt quickly before interest overwhelms your portfolio.";
+      if (isPortfolioConcentrated()) return "Diversify away from concentrated high-risk positions.";
+      if (values.cryptoValue > values.totalAssets * 0.3) return "Crypto exposure is high; rebalance before a sharp crash ruins progress.";
+      if (values.realEstateValue > values.totalAssets * 0.6) return "Real estate exposure is high; keep cash for maintenance and downturns.";
+      if (values.fundValue < values.stockValue * 0.25 && values.stockValue > 50000) return "Consider index funds to reduce single-company risk.";
+      if (player.cash < player.debt * 0.05 && player.debt > 0) return "Keep a larger cash buffer for interest and downturns.";
+      return "Stay diversified and let strong positions compound through full cycles.";
+    }
+
+    function currentYear() { return START_YEAR + Math.floor(player.monthIndex / 12); }
+    function currentMonth() { return (player.monthIndex % 12) + 1; }
+    function formatDate() { return monthName(currentMonth()) + " " + currentYear(); }
+    function dateFromMonth(monthIndex) {
+      const y = START_YEAR + Math.floor(monthIndex / 12);
+      const m = ((monthIndex % 12) + 12) % 12 + 1;
+      return String(y) + "-" + String(m).padStart(2, "0");
+    }
+    function monthName(m) {
+      return ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][m - 1];
+    }
+
+    function getYearlySnapshots(history) {
+      const result = [];
+      const byYear = {};
+      history.forEach(function(h) {
+        const y = START_YEAR + Math.floor(h.monthIndex / 12);
+        byYear[y] = h.price;
+      });
+      Object.keys(byYear).sort().forEach(y => result.push({ year: y, price: byYear[y] }));
+      return result.slice(-5);
+    }
+
+    function returnOverMonths(asset, months) {
+      if (!asset.history || asset.history.length < 2) return 0;
+      const end = last(asset.history).price;
+      const startIndex = Math.max(0, asset.history.length - months - 1);
+      const start = asset.history[startIndex].price;
+      return start > 0 ? (end - start) / start : 0;
+    }
+
+    function percentChange(asset) {
+      return asset.lastPrice > 0 ? (asset.currentPrice - asset.lastPrice) / asset.lastPrice : 0;
+    }
+
+    function propertyChange(asset) {
+      return asset.lastValue > 0 ? (asset.currentValue - asset.lastValue) / asset.lastValue : 0;
+    }
+
+    function getElValue(id, fallback) {
+      const el = document.getElementById(id);
+      return el ? el.value : fallback;
+    }
+
+    function optionList(items, selected) {
+      return items.map(function(item) {
+        const value = Array.isArray(item) ? item[0] : item;
+        const label = Array.isArray(item) ? item[1] : item;
+        return `<option value="${escapeHtml(value)}" ${String(value) === String(selected) ? "selected" : ""}>${escapeHtml(label)}</option>`;
+      }).join("");
+    }
+
+    function riskPill(risk) {
+      const cls = risk >= 7 ? "red" : risk >= 4 ? "yellow" : "green";
+      const label = risk >= 7 ? "High" : risk >= 4 ? "Medium" : "Low";
+      return `<span class="pill ${cls}">${label} ${risk}/10</span>`;
+    }
+
+    function stars(n) { return "★★★★★".slice(0, n); }
+    function rand(min, max) { return min + Math.random() * (max - min); }
+    function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+    function last(arr) { return arr[arr.length - 1]; }
+    function roundMoney(n) { return Math.round(n * 100) / 100; }
+    function money(n) {
+      const sign = n < 0 ? "-" : "";
+      const abs = Math.abs(n || 0);
+      return sign + "RU$" + abs.toLocaleString(undefined, { maximumFractionDigits: abs >= 1000 ? 0 : 2, minimumFractionDigits: abs < 1000 ? 2 : 0 });
+    }
+    function compactMoney(n) {
+      const sign = n < 0 ? "-" : "";
+      const abs = Math.abs(n || 0);
+      if (abs >= 1000000000) return sign + "RU$" + (abs / 1000000000).toFixed(1) + "B";
+      if (abs >= 1000000) return sign + "RU$" + (abs / 1000000).toFixed(1) + "M";
+      if (abs >= 1000) return sign + "RU$" + (abs / 1000).toFixed(1) + "K";
+      return sign + "RU$" + abs.toFixed(0);
+    }
+    function pct(n) { return ((n || 0) * 100).toFixed(2) + "%"; }
+    function signedPct(n) { return (n >= 0 ? "+" : "") + ((n || 0) * 100).toFixed(2) + "%"; }
+    function formatShares(n) { return (n || 0).toLocaleString(undefined, { maximumFractionDigits: 3 }); }
+    function escapeHtml(value) {
+      return String(value == null ? "" : value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function showToast(text) {
+      toastText = text;
+      let toast = document.getElementById("toast");
+      if (!toast) {
+        toast = document.createElement("div");
+        toast.id = "toast";
+        toast.style.position = "fixed";
+        toast.style.right = "18px";
+        toast.style.bottom = "18px";
+        toast.style.background = "#111827";
+        toast.style.color = "white";
+        toast.style.padding = "12px 14px";
+        toast.style.borderRadius = "8px";
+        toast.style.boxShadow = "0 14px 40px rgba(0,0,0,0.24)";
+        toast.style.zIndex = "100";
+        toast.style.maxWidth = "320px";
+        document.body.appendChild(toast);
+      }
+      toast.textContent = toastText;
+      toast.style.display = "block";
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function() { toast.style.display = "none"; }, 2600);
+    }
+
+    window.setTab = setTab;
+    window.setSpeed = setSpeed;
+    window.saveGame = saveGame;
+    window.loadGame = loadGame;
+    window.resetGame = resetGame;
+    window.continueAfterVictory = continueAfterVictory;
+    window.viewVictoryScreen = viewVictoryScreen;
+    window.closeTutorial = closeTutorial;
+    window.renderMarket = renderMarket;
+    window.showDetail = showDetail;
+    window.quickTrade = quickTrade;
+    window.trade = trade;
+    window.borrowMoney = borrowMoney;
+    window.repayDebt = repayDebt;
+    window.depositBroker = depositBroker;
+    window.withdrawBroker = withdrawBroker;
+    window.toggleSubscription = toggleSubscription;
+    window.generateAdvice = generateAdvice;
+    window.toggleInsurance = toggleInsurance;
+    window.tradeCrypto = tradeCrypto;
+    window.buyProperty = buyProperty;
+    window.sellProperty = sellProperty;
+
+    if (!loadGame(false)) initGame();
+    player.annualStartNetWorth = player.annualStartNetWorth || getPortfolioValues().netWorth;
+    renderAll();
+    setInterval(gameLoop, 1000);
+  </script>
+</body>
+</html>
